@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Capacitive Crosstalk (Aggressor &rarr; Victim) &mdash; rev3</title>
+<title>Capacitive Crosstalk (Aggressor &rarr; Victim) &mdash; rev4</title>
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
 <style>
@@ -32,7 +32,7 @@
 </style>
 <div class="banner">
   <h1>&#9889; Capacitive Crosstalk &mdash; Aggressor &rarr; Victim</h1>
-  <div class="meta">Circuit Architect &nbsp;&bull;&nbsp; <b>rev3</b> &nbsp;&bull;&nbsp; coupling cap C<sub>1</sub> through R<sub>1</sub> into a victim R<sub>2</sub>&#8214;C<sub>2</sub> node &nbsp;&bull;&nbsp; &tau;<sub>1</sub> &#8810; &tau;<sub>2</sub></div>
+  <div class="meta">Circuit Architect &nbsp;&bull;&nbsp; <b>rev4</b> &nbsp;&bull;&nbsp; R<sub>2</sub>=R<sub>in</sub>&#8214;R<sub>drv</sub> (driver-held sense node) &nbsp;&bull;&nbsp; &tau;<sub>1</sub> &#8810; &tau;<sub>2</sub></div>
 </div>
 <div class="wrap">
 
@@ -49,51 +49,65 @@
 <h2 id="sch">1. Circuit &amp; mechanism</h2>
 <p>A fast aggressor edge <span class="val">V<sub>agg</sub></span> couples to a victim net through the <b>mutual (coupling)
 capacitance C<sub>1</sub></b>. The aggressor drives through its source resistance <span class="val">R<sub>1</sub></span>;
-the victim node sees its own load <span class="val">R<sub>2</sub> &#8214; C<sub>2</sub></span> to ground. The coupling cap
-is a <b>high-pass</b>: only the <i>edge</i> (dV/dt) gets through, producing a bump on the victim that <b>rises fast and
-decays slowly</b>.</p>
+the victim node sees load <span class="val">C<sub>2</sub></span> and a shunt resistance
+<span class="val">R<sub>2</sub> = R<sub>in</sub> &#8214; R<sub>drv</sub></span> &mdash; the sense input impedance in <b>parallel with the
+sense-node driver</b>. A real V<sub>sense</sub> node is usually <b>actively held</b> (buffer / reference / regulator), so the
+low <span class="val">R<sub>drv</sub></span> dominates and R<sub>2</sub> is <b>small</b>. The coupling cap is a
+<b>high-pass</b> (only the edge dV/dt gets through) so the victim gets a bump &mdash; but the <b>driver sinks the coupled
+charge and holds the node</b>, so a stiffer driver (lower R<sub>drv</sub>) makes the bump <b>rise fast and die fast</b>, well
+below the open-node capacitive divider.</p>
 <div class="fig">
-<svg viewBox="0 0 640 260" width="100%" style="max-width:600px" font-family="Georgia,serif">
-  <rect width="640" height="260" fill="#fff"/>
+<svg viewBox="0 0 700 250" width="100%" style="max-width:660px" font-family="Georgia,serif">
+  <rect width="700" height="250" fill="#fff"/>
   <!-- aggressor source -->
-  <circle cx="60" cy="130" r="24" fill="#fff" stroke="#172B4D" stroke-width="2"/>
-  <path d="M48,130 q6,-11 12,0 t12,0" fill="none" stroke="#DE350B" stroke-width="2"/>
-  <text x="16" y="126" font-size="15" fill="#172B4D">V</text><text x="28" y="131" font-size="10" fill="#DE350B">agg</text>
-  <line x1="60" y1="106" x2="60" y2="70" stroke="#172B4D" stroke-width="2"/>
-  <line x1="60" y1="154" x2="60" y2="200" stroke="#172B4D" stroke-width="2"/>
+  <circle cx="60" cy="128" r="24" fill="#fff" stroke="#172B4D" stroke-width="2"/>
+  <path d="M48,128 q6,-11 12,0 t12,0" fill="none" stroke="#DE350B" stroke-width="2"/>
+  <text x="14" y="124" font-size="15" fill="#172B4D">V</text><text x="26" y="129" font-size="10" fill="#DE350B">agg</text>
+  <line x1="60" y1="104" x2="60" y2="70" stroke="#172B4D" stroke-width="2"/>
+  <line x1="60" y1="152" x2="60" y2="205" stroke="#172B4D" stroke-width="2"/>
   <!-- R1 -->
   <line x1="60" y1="70" x2="120" y2="70" stroke="#172B4D" stroke-width="2"/>
   <polyline points="120,70 128,60 138,80 148,60 158,80 168,60 176,70" fill="none" stroke="#DE350B" stroke-width="2"/>
-  <text x="132" y="50" font-size="15" fill="#DE350B">R</text><text x="144" y="55" font-size="10" fill="#DE350B">1</text>
+  <text x="130" y="50" font-size="15" fill="#DE350B">R</text><text x="142" y="55" font-size="10" fill="#DE350B">1</text><text x="152" y="50" font-size="10" fill="#7A869A">(agg R</text><text x="196" y="55" font-size="8" fill="#7A869A">out</text><text x="206" y="50" font-size="10" fill="#7A869A">)</text>
   <line x1="176" y1="70" x2="240" y2="70" stroke="#172B4D" stroke-width="2"/>
   <!-- C1 coupling -->
   <line x1="240" y1="58" x2="240" y2="82" stroke="#172B4D" stroke-width="2"/>
   <line x1="256" y1="58" x2="256" y2="82" stroke="#172B4D" stroke-width="2"/>
-  <text x="238" y="46" font-size="15" fill="#0052CC">C</text><text x="250" y="51" font-size="10" fill="#0052CC">1</text>
+  <text x="234" y="46" font-size="15" fill="#0052CC">C</text><text x="246" y="51" font-size="10" fill="#0052CC">1</text><text x="256" y="46" font-size="10" fill="#7A869A">AC</text>
   <line x1="256" y1="70" x2="400" y2="70" stroke="#172B4D" stroke-width="2"/>
   <!-- victim node -->
   <circle cx="400" cy="70" r="3.5" fill="#172B4D"/>
-  <text x="410" y="60" font-size="15" fill="#0052CC">V</text><text x="422" y="65" font-size="9" fill="#0052CC">victim</text>
-  <!-- R2 -->
-  <line x1="400" y1="70" x2="400" y2="110" stroke="#172B4D" stroke-width="2"/>
-  <polyline points="400,110 390,118 410,128 390,138 410,148 390,158 400,166" fill="none" stroke="#172B4D" stroke-width="2"/>
-  <text x="360" y="140" font-size="15" fill="#172B4D">R</text><text x="372" y="145" font-size="10" fill="#172B4D">2</text>
-  <line x1="400" y1="166" x2="400" y2="200" stroke="#172B4D" stroke-width="2"/>
+  <text x="372" y="60" font-size="14" fill="#0052CC">V</text><text x="384" y="65" font-size="9" fill="#0052CC">victim</text>
+  <line x1="400" y1="70" x2="560" y2="70" stroke="#172B4D" stroke-width="2"/>
+  <!-- R_in (sense input) -->
+  <line x1="400" y1="70" x2="400" y2="102" stroke="#172B4D" stroke-width="2"/>
+  <polyline points="400,102 392,109 408,117 392,125 408,133 392,141 400,148" fill="none" stroke="#172B4D" stroke-width="2"/>
+  <line x1="400" y1="148" x2="400" y2="205" stroke="#172B4D" stroke-width="2"/>
+  <text x="352" y="116" font-size="13" fill="#172B4D">R</text><text x="363" y="121" font-size="9" fill="#172B4D">in</text>
+  <text x="336" y="136" font-size="9" fill="#7A869A">sense in</text>
+  <!-- R_drv + buffer (sense-node driver) -->
+  <line x1="478" y1="70" x2="478" y2="98" stroke="#0052CC" stroke-width="2"/>
+  <polyline points="478,98 470,104 486,111 470,118 486,124 478,131" fill="none" stroke="#0052CC" stroke-width="2"/>
+  <text x="489" y="112" font-size="13" fill="#0052CC">R</text><text x="500" y="117" font-size="9" fill="#0052CC">drv</text>
+  <polygon points="466,131 490,131 478,152" fill="#DEEBFF" stroke="#0052CC" stroke-width="1.5"/>
+  <line x1="478" y1="152" x2="478" y2="205" stroke="#172B4D" stroke-width="2"/>
+  <text x="446" y="170" font-size="9.5" fill="#0052CC">driver holds</text><text x="452" y="181" font-size="9.5" fill="#0052CC">V<tspan font-size="7" dy="2">sense</tspan></text>
   <!-- C2 -->
-  <line x1="490" y1="70" x2="490" y2="118" stroke="#172B4D" stroke-width="2"/>
-  <line x1="400" y1="70" x2="490" y2="70" stroke="#172B4D" stroke-width="2"/>
-  <line x1="474" y1="118" x2="506" y2="118" stroke="#172B4D" stroke-width="2"/>
-  <line x1="474" y1="126" x2="506" y2="126" stroke="#172B4D" stroke-width="2"/>
-  <text x="512" y="126" font-size="15" fill="#0052CC">C</text><text x="524" y="131" font-size="10" fill="#0052CC">2</text>
-  <line x1="490" y1="126" x2="490" y2="200" stroke="#172B4D" stroke-width="2"/>
+  <line x1="560" y1="70" x2="560" y2="112" stroke="#172B4D" stroke-width="2"/>
+  <line x1="544" y1="112" x2="576" y2="112" stroke="#172B4D" stroke-width="2"/>
+  <line x1="544" y1="120" x2="576" y2="120" stroke="#172B4D" stroke-width="2"/>
+  <text x="582" y="120" font-size="14" fill="#0052CC">C</text><text x="593" y="125" font-size="9" fill="#0052CC">2</text>
+  <line x1="560" y1="120" x2="560" y2="205" stroke="#172B4D" stroke-width="2"/>
   <!-- ground rail -->
-  <line x1="60" y1="200" x2="490" y2="200" stroke="#172B4D" stroke-width="2"/>
-  <line x1="266" y1="200" x2="266" y2="214" stroke="#172B4D" stroke-width="2"/>
-  <line x1="254" y1="214" x2="278" y2="214" stroke="#172B4D" stroke-width="2"/>
-  <line x1="258" y1="219" x2="274" y2="219" stroke="#172B4D" stroke-width="2"/>
-  <line x1="262" y1="224" x2="270" y2="224" stroke="#172B4D" stroke-width="2"/>
+  <line x1="60" y1="205" x2="560" y2="205" stroke="#172B4D" stroke-width="2"/>
+  <line x1="300" y1="205" x2="300" y2="219" stroke="#172B4D" stroke-width="2"/>
+  <line x1="288" y1="219" x2="312" y2="219" stroke="#172B4D" stroke-width="2"/>
+  <line x1="292" y1="224" x2="308" y2="224" stroke="#172B4D" stroke-width="2"/>
+  <line x1="296" y1="229" x2="304" y2="229" stroke="#172B4D" stroke-width="2"/>
 </svg>
-<div class="cap">Figure 1 &mdash; aggressor V<sub>agg</sub> couples through R<sub>1</sub>&ndash;C<sub>1</sub> to the victim node, loaded by R<sub>2</sub>&#8214;C<sub>2</sub>.</div>
+<div class="cap">Figure 1 &mdash; aggressor V<sub>agg</sub> couples through R<sub>1</sub>&ndash;C<sub>1</sub> to the victim node. The node is loaded by
+C<sub>2</sub> and by <b>R<sub>2</sub> = R<sub>in</sub> &#8214; R<sub>drv</sub></b> &mdash; the sense input resistance in parallel with the
+<b>sense-node driver</b> (buffer / reference / regulator) whose low output impedance <b>holds V<sub>sense</sub></b>.</div>
 </div>
 
 <h2 id="fp">2. First-principles</h2>
@@ -132,32 +146,36 @@ small coupling cap (C<sub>1</sub>&#8810;C<sub>2</sub>).</span></div>
   <div><label>V<sub>A</sub> (V)</label><input id="iVA" value="1"></div>
   <div><label>R<sub>1</sub> (&Omega;)</label><input id="iR1" value="50"></div>
   <div><label>C<sub>1</sub> (pF)</label><input id="iC1" value="1"></div>
-  <div><label>R<sub>2</sub> (k&Omega;)</label><input id="iR2" value="10"></div>
+  <div><label>R<sub>in</sub> sense (k&Omega;)</label><input id="iRin" value="1000"></div>
+  <div><label>R<sub>drv</sub> driver (&Omega;)</label><input id="iRdrv" value="10"></div>
   <div><label>C<sub>2</sub> (pF)</label><input id="iC2" value="5"></div>
 </div>
 <div id="kpis"></div>
 <div class="fig"><canvas id="cv" width="900" height="440"></canvas>
 <div class="cap">Figure 2 &mdash; capacitive-crosstalk transient. Solid = with R<sub>1</sub>; dashed = R<sub>1</sub>=0 ideal divider; &tau;<sub>1</sub> &amp; &tau;<sub>2</sub> marked.</div></div>
-<div class="warn"><b>Design takeaway.</b> The victim bump peaks at \(V_A\,C_1/(C_1+C_2)\) &mdash; set by the <b>capacitive divider</b>,
-not R<sub>1</sub>. To cut it: shrink the coupling <b>C<sub>1</sub></b> (spacing / guard trace / ground shield) or raise the
-victim <b>C<sub>2</sub></b>. R<sub>1</sub> only stretches the rise (\(\tau_1\)); R<sub>2</sub> sets how long the bump lingers (\(\tau_2\)).</div>
+<div class="warn"><b>Design takeaway.</b> \(V_A\,C_1/(C_1+C_2)\) is the <b>worst case</b> (open / weakly-held node). A real sense node
+is <b>driven</b>, so the low <span class="val">R<sub>drv</sub></span> makes <span class="val">R<sub>2</sub></span> small,
+<span class="val">&tau;<sub>2</sub></span> short, and the bump is <b>suppressed</b> &mdash; a stiff driver (small R<sub>drv</sub>)
+sinks the coupled charge before the node can swing. To cut crosstalk: <b>stiffen the driver</b> (lower R<sub>drv</sub>), shrink
+the coupling <b>C<sub>1</sub></b> (spacing / guard / shield), or raise <b>C<sub>2</sub></b>. (R<sub>1</sub> only stretches the
+rise &tau;<sub>1</sub>.)</div>
 
 <h2 id="ex">4. Worked examples &mdash; 10 real PCB nodes</h2>
-<p>Ten realistic sensing nodes: <span class="val">C<sub>1</sub></span> = AC-coupling / trace-coupling cap, <span class="val">R<sub>1</sub></span> = aggressor driver R<sub>out</sub>, <span class="val">R<sub>2</sub>&#8214;C<sub>2</sub></span> = the voltage-sensing input. The <b>R<sub>2</sub>C<sub>2</sub>/R<sub>1</sub>C<sub>1</sub></b> column is the fast-rise-vs-slow-decay margin (&#8811;1 &rArr; the divider approximation is essentially exact). Last columns compare <span style="color:#0052CC;font-weight:700">V<sub>victim,pk</sub> actual</span> (exact 2-pole solve) with the simple <span style="color:#5E6C84">approximation V<sub>A</sub>&middot;C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>)</span>.</p>
-<style>.extab{font-size:13px}.extab td.act{color:#0052CC;font-weight:700}.extab td.apx{color:#5E6C84}.extab td.c1{color:#0747A6;font-weight:600}.extab td:last-child{color:#7A869A}</style>
-<table class="extab"><tr><th>#</th><th>V<sub>A</sub></th><th>R<sub>1</sub><br><span style="font-weight:400">driver R<sub>out</sub></span></th><th>C<sub>1</sub><br><span style="font-weight:400">AC couple</span></th><th>R<sub>2</sub><br><span style="font-weight:400">sense in</span></th><th>C<sub>2</sub><br><span style="font-weight:400">sense in</span></th><th>R<sub>2</sub>C<sub>2</sub>/R<sub>1</sub>C<sub>1</sub></th><th>V<sub>victim,pk</sub><br>actual</th><th>&asymp; V<sub>A</sub>&middot;<sup>C<sub>1</sub></sup>&frasl;<sub>C<sub>1</sub>+C<sub>2</sub></sub></th><th>err</th></tr>
-<tr><td>1</td><td>3.3&nbsp;V</td><td>50&nbsp;Ω</td><td class="c1">0.5&nbsp;pF</td><td>100&nbsp;kΩ</td><td>5&nbsp;pF</td><td><b>20,000</b></td><td class="act">299.9&nbsp;mV</td><td class="apx">300.0&nbsp;mV</td><td>+0.0%</td></tr>
-<tr><td>2</td><td>1.8&nbsp;V</td><td>33&nbsp;Ω</td><td class="c1">1&nbsp;pF</td><td>1&nbsp;MΩ</td><td>8&nbsp;pF</td><td><b>242,000</b></td><td class="act">200.0&nbsp;mV</td><td class="apx">200.0&nbsp;mV</td><td>+0.0%</td></tr>
-<tr><td>3</td><td>5.0&nbsp;V</td><td>22&nbsp;Ω</td><td class="c1">2&nbsp;pF</td><td>10&nbsp;kΩ</td><td>10&nbsp;pF</td><td><b>2,270</b></td><td class="act">831.2&nbsp;mV</td><td class="apx">833.3&nbsp;mV</td><td>+0.3%</td></tr>
-<tr><td>4</td><td>3.3&nbsp;V</td><td>75&nbsp;Ω</td><td class="c1">0.2&nbsp;pF</td><td>1&nbsp;MΩ</td><td>4&nbsp;pF</td><td><b>267,000</b></td><td class="act">157.1&nbsp;mV</td><td class="apx">157.1&nbsp;mV</td><td>+0.0%</td></tr>
-<tr><td>5</td><td>1.0&nbsp;V</td><td>10&nbsp;Ω</td><td class="c1">5&nbsp;pF</td><td>47&nbsp;kΩ</td><td>12&nbsp;pF</td><td><b>11,300</b></td><td class="act">294.0&nbsp;mV</td><td class="apx">294.1&nbsp;mV</td><td>+0.0%</td></tr>
-<tr style="background:#FFF7E6"><td>6</td><td>3.3&nbsp;V</td><td>50&nbsp;Ω</td><td class="c1">10&nbsp;pF</td><td>1&nbsp;kΩ</td><td>10&nbsp;pF</td><td><b>20.0</b></td><td class="act">1.54&nbsp;V</td><td class="apx">1.65&nbsp;V</td><td>+6.9%</td></tr>
-<tr><td>7</td><td>1.8&nbsp;V</td><td>40&nbsp;Ω</td><td class="c1">100&nbsp;pF</td><td>100&nbsp;kΩ</td><td>6&nbsp;pF</td><td><b>150</b></td><td class="act">1.70&nbsp;V</td><td class="apx">1.70&nbsp;V</td><td>+0.1%</td></tr>
-<tr><td>8</td><td>5.0&nbsp;V</td><td>25&nbsp;Ω</td><td class="c1">1&nbsp;nF</td><td>10&nbsp;kΩ</td><td>15&nbsp;pF</td><td><b>6.0</b></td><td class="act">4.91&nbsp;V</td><td class="apx">4.93&nbsp;V</td><td>+0.3%</td></tr>
-<tr><td>9</td><td>3.3&nbsp;V</td><td>60&nbsp;Ω</td><td class="c1">0.1&nbsp;pF</td><td>10&nbsp;MΩ</td><td>2&nbsp;pF</td><td><b>3,330,000</b></td><td class="act">157.1&nbsp;mV</td><td class="apx">157.1&nbsp;mV</td><td>+0.0%</td></tr>
-<tr><td>10</td><td>2.5&nbsp;V</td><td>33&nbsp;Ω</td><td class="c1">22&nbsp;pF</td><td>4.7&nbsp;kΩ</td><td>10&nbsp;pF</td><td><b>64.7</b></td><td class="act">1.70&nbsp;V</td><td class="apx">1.72&nbsp;V</td><td>+1.3%</td></tr>
-</table>
-<div class="note">&#128200; The approximation tracks the exact peak to a fraction of a percent for real high-Z sensing nodes (rows with big ratios). <b>Row 6</b> (highlighted: comparable caps, R<sub>2</sub>C<sub>2</sub>/R<sub>1</sub>C<sub>1</sub>=20) over-reads ~7%. <b>Row 8</b> stays accurate despite a ratio of only 6 &mdash; because C<sub>1</sub>&#8811;C<sub>2</sub> makes the true \(\tau_1/\tau_2=\tfrac{R_1C_1}{R_2C_2}\big(\tfrac{C_2}{C_1+C_2}\big)^2\) far smaller than R<sub>1</sub>C<sub>1</sub>/R<sub>2</sub>C<sub>2</sub>. So the ratio is a handy guide, but the real accuracy knob is \(\tau_1/\tau_2\).</div>
+<p>Ten realistic sense nodes. <span class="val">C<sub>1</sub></span> = AC-coupling / trace-coupling cap, <span class="val">R<sub>1</sub></span> = aggressor driver R<sub>out</sub>. The victim shunt is <b>R<sub>2</sub> = R<sub>in</sub> &#8214; R<sub>drv</sub></b> &mdash; sense input impedance in parallel with the <b>sense-node driver output impedance</b> (R<sub>drv</sub>=&infin; means an undriven / high-Z node). Because R<sub>drv</sub> is usually low it <b>dominates R<sub>2</sub></b>. The last columns compare the <span style="color:#0052CC;font-weight:700">actual</span> victim peak (exact 2-pole solve) with the open-node <span style="color:#5E6C84">worst-case divider V<sub>A</sub>C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>)</span>, and the <span style="color:#006644;font-weight:700">driver suppression</span> = divider&divide;actual.</p>
+<style>.extab{font-size:12.5px}.extab .nd{color:#42526E;font-style:italic}.extab td.act{color:#0052CC;font-weight:700}.extab td.apx{color:#5E6C84}.extab td.c1{color:#0747A6;font-weight:600}.extab td.rd{color:#0052CC;font-weight:600}.extab td.sp{color:#006644;font-weight:700}.exwrap{overflow-x:auto}</style>
+<div class="exwrap"><table class="extab"><tr><th>#</th><th>node</th><th>V<sub>A</sub></th><th>R<sub>1</sub></th><th>C<sub>1</sub></th><th>R<sub>in</sub></th><th>R<sub>drv</sub><br><span style="font-weight:400">driver</span></th><th>R<sub>2</sub>=&#8214;</th><th>C<sub>2</sub></th><th>V<sub>victim,pk</sub><br>actual</th><th>worst-case<br>&asymp; divider</th><th>driver<br>supp.</th></tr>
+<tr style="background:#E3FCEF"><td>1</td><td class="nd">precision ref buffer</td><td>3.3&nbsp;V</td><td>50&nbsp;Ω</td><td class="c1">1&nbsp;pF</td><td>10&nbsp;MΩ</td><td class="rd">1&nbsp;Ω</td><td><b>1&nbsp;Ω</b></td><td>5&nbsp;pF</td><td class="act">50.4&nbsp;mV</td><td class="apx">550.0&nbsp;mV</td><td class="sp">10.9×</td></tr>
+<tr style="background:#E3FCEF"><td>2</td><td class="nd">op-amp sense out</td><td>1.8&nbsp;V</td><td>33&nbsp;Ω</td><td class="c1">2&nbsp;pF</td><td>1&nbsp;MΩ</td><td class="rd">10&nbsp;Ω</td><td><b>10&nbsp;Ω</b></td><td>8&nbsp;pF</td><td class="act">166.4&nbsp;mV</td><td class="apx">360.0&nbsp;mV</td><td class="sp">2.2×</td></tr>
+<tr><td>3</td><td class="nd">DAC output</td><td>5.0&nbsp;V</td><td>22&nbsp;Ω</td><td class="c1">2&nbsp;pF</td><td>100&nbsp;kΩ</td><td class="rd">50&nbsp;Ω</td><td><b>50&nbsp;Ω</b></td><td>10&nbsp;pF</td><td class="act">688.0&nbsp;mV</td><td class="apx">833.3&nbsp;mV</td><td class="sp">1.2×</td></tr>
+<tr><td>4</td><td class="nd">weak buffer</td><td>3.3&nbsp;V</td><td>75&nbsp;Ω</td><td class="c1">0.5&nbsp;pF</td><td>1&nbsp;MΩ</td><td class="rd">200&nbsp;Ω</td><td><b>200&nbsp;Ω</b></td><td>4&nbsp;pF</td><td class="act">321.7&nbsp;mV</td><td class="apx">366.7&nbsp;mV</td><td class="sp">1.1×</td></tr>
+<tr><td>5</td><td class="nd">high-Z ADC (undriven)</td><td>1.0&nbsp;V</td><td>10&nbsp;Ω</td><td class="c1">5&nbsp;pF</td><td>47&nbsp;kΩ</td><td class="rd">&infin;</td><td><b>47&nbsp;kΩ</b></td><td>12&nbsp;pF</td><td class="act">294.0&nbsp;mV</td><td class="apx">294.1&nbsp;mV</td><td class="sp">1.0×</td></tr>
+<tr style="background:#E3FCEF"><td>6</td><td class="nd">regulated-rail sense</td><td>3.3&nbsp;V</td><td>50&nbsp;Ω</td><td class="c1">10&nbsp;pF</td><td>1&nbsp;MΩ</td><td class="rd">0.5&nbsp;Ω</td><td><b>0.5&nbsp;Ω</b></td><td>10&nbsp;pF</td><td class="act">31.2&nbsp;mV</td><td class="apx">1.65&nbsp;V</td><td class="sp">52.9×</td></tr>
+<tr><td>7</td><td class="nd">R-divider sense</td><td>1.8&nbsp;V</td><td>40&nbsp;Ω</td><td class="c1">1&nbsp;pF</td><td>100&nbsp;kΩ</td><td class="rd">1&nbsp;kΩ</td><td><b>990.1&nbsp;Ω</b></td><td>6&nbsp;pF</td><td class="act">250.2&nbsp;mV</td><td class="apx">257.1&nbsp;mV</td><td class="sp">1.0×</td></tr>
+<tr><td>8</td><td class="nd">comparator in (undriven)</td><td>5.0&nbsp;V</td><td>25&nbsp;Ω</td><td class="c1">2&nbsp;pF</td><td>10&nbsp;MΩ</td><td class="rd">&infin;</td><td><b>10&nbsp;MΩ</b></td><td>15&nbsp;pF</td><td class="act">588.2&nbsp;mV</td><td class="apx">588.2&nbsp;mV</td><td class="sp">1.0×</td></tr>
+<tr><td>9</td><td class="nd">current-sense amp out</td><td>3.3&nbsp;V</td><td>60&nbsp;Ω</td><td class="c1">1&nbsp;pF</td><td>100&nbsp;kΩ</td><td class="rd">100&nbsp;Ω</td><td><b>99.9&nbsp;Ω</b></td><td>5&nbsp;pF</td><td class="act">433.3&nbsp;mV</td><td class="apx">550.0&nbsp;mV</td><td class="sp">1.3×</td></tr>
+<tr><td>10</td><td class="nd">buffered feedback node</td><td>2.5&nbsp;V</td><td>33&nbsp;Ω</td><td class="c1">4.7&nbsp;pF</td><td>1&nbsp;MΩ</td><td class="rd">20&nbsp;Ω</td><td><b>20&nbsp;Ω</b></td><td>10&nbsp;pF</td><td class="act">414.3&nbsp;mV</td><td class="apx">799.3&nbsp;mV</td><td class="sp">1.9×</td></tr>
+</table></div>
+<div class="note">&#128200; <b>The driver is the dominant knob.</b> Undriven high-Z nodes (rows 5, 8: R<sub>drv</sub>=&infin;) hit the full divider. A stiff driver crushes the bump: the <b>0.5&ndash;1&nbsp;Ω</b> reference/regulator nodes (rows 1, 6) suppress it <b>10&ndash;50&times;</b>. So specify the sense driver&rsquo;s output impedance &mdash; not just the coupling cap &mdash; when budgeting capacitive crosstalk.</div>
 
 <h2 id="src">5. Sources</h2>
 <ol class="refs" style="font-size:13px">
@@ -172,12 +190,14 @@ victim <b>C<sub>2</sub></b>. R<sub>1</sub> only stretches the rise (\(\tau_1\));
 <script>
 (function(){
   var cv=document.getElementById('cv'), g=cv.getContext('2d');
-  var ids=['iVA','iR1','iC1','iR2','iC2'];
+  var ids=['iVA','iR1','iC1','iRin','iRdrv','iC2'];
   function num(id){return parseFloat(document.getElementById(id).value);}
   function fT(s){var a=Math.abs(s);return a<1e-9?(s*1e12).toPrecision(3)+' ps':a<1e-6?(s*1e9).toPrecision(3)+' ns':a<1e-3?(s*1e6).toPrecision(3)+' µs':(s*1e3).toPrecision(3)+' ms';}
   function fV(v){var a=Math.abs(v);return a<1e-3?(v*1e6).toPrecision(3)+' µV':a<1?(v*1e3).toPrecision(3)+' mV':v.toPrecision(3)+' V';}
   function calc(){
-    var VA=num('iVA'), R1=num('iR1'), C1=num('iC1')*1e-12, R2=num('iR2')*1e3, C2=num('iC2')*1e-12;
+    var VA=num('iVA'), R1=num('iR1'), C1=num('iC1')*1e-12, C2=num('iC2')*1e-12;
+    var Rin=num('iRin')*1e3, Rdrv=num('iRdrv');                 // sense input ‖ driver output
+    var R2=(Rin>0&&Rdrv>0)?(Rin*Rdrv/(Rin+Rdrv)):(Rdrv>0?Rdrv:Rin);   // driver-dominated
     var alpha=C1/(C1+C2);
     var tau1=R1*C1*C2/(C1+C2), tau2=R2*(C1+C2);
     // exact poles of s^2 R1R2C1C2 + s(R2C1+R2C2+R1C1) + 1 for the plotted curve
@@ -188,20 +208,21 @@ victim <b>C<sub>2</sub></b>. R<sub>1</sub> only stretches the rise (\(\tau_1\));
     var A0=VA*R2*C1/(tauS-tauF);
     function Vsim(t){return A0*(Math.exp(-t/tauS)-Math.exp(-t/tauF));}
     function Videal(t){return VA*alpha*Math.exp(-t/tau2);}   // R1=0 (instant jump then decay)
-    // peak (closed form on the well-separated taus)
-    var expo=tau1/(tau2-tau1);
-    var Vpk=VA*alpha*Math.pow(tau1/tau2,expo);
-    var tpk=tau1*tau2/(tau2-tau1)*Math.log(tau2/tau1);
-    return {VA:VA,alpha:alpha,tau1:tau1,tau2:tau2,tauF:tauF,tauS:tauS,Vsim:Vsim,Videal:Videal,Vpk:Vpk,tpk:tpk};
+    // EXACT peak from the two poles (valid even when a strong driver makes tau2 ~ or < tau1)
+    var tpk=(tauS>tauF)?tauF*tauS/(tauS-tauF)*Math.log(tauS/tauF):0;
+    var Vpk=Vsim(tpk);
+    return {VA:VA,alpha:alpha,R2:R2,Rin:Rin,Rdrv:Rdrv,tau1:tau1,tau2:tau2,tauF:tauF,tauS:tauS,Vsim:Vsim,Videal:Videal,Vpk:Vpk,tpk:tpk};
   }
   function draw(){
     var m=calc();
+    var supp=m.VA*m.alpha/m.Vpk;
     document.getElementById('kpis').innerHTML=
+      '<span class="kpi">R<sub>2</sub>=R<sub>in</sub>&#8214;R<sub>drv</sub> <b>'+(m.R2<1e3?m.R2.toPrecision(3)+' Ω':(m.R2/1e3).toPrecision(3)+' kΩ')+'</b></span>'+
       '<span class="kpi">&tau;<sub>1</sub> <b>'+fT(m.tau1)+'</b> (fast)</span>'+
-      '<span class="kpi">&tau;<sub>2</sub> <b>'+fT(m.tau2)+'</b> (slow)</span>'+
-      '<span class="kpi">divider &alpha;=C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>) <b>'+(m.alpha).toPrecision(3)+'</b></span>'+
-      '<span class="kpi">V<sub>victim,pk</sub> <b>'+fV(m.Vpk)+'</b> @ '+fT(m.tpk)+'</span>'+
-      '<span class="kpi">&asymp; divider V<sub>A</sub>C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>) <b>'+fV(m.VA*m.alpha)+'</b> <span style="color:#7A869A">(+'+((m.alpha*m.VA/m.Vpk-1)*100).toFixed(1)+'%)</span></span>';
+      '<span class="kpi">&tau;<sub>2</sub>=R<sub>2</sub>(C<sub>1</sub>+C<sub>2</sub>) <b>'+fT(m.tau2)+'</b></span>'+
+      '<span class="kpi">V<sub>victim,pk</sub> (actual) <b>'+fV(m.Vpk)+'</b></span>'+
+      '<span class="kpi">worst-case divider V<sub>A</sub>C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>) <b>'+fV(m.VA*m.alpha)+'</b></span>'+
+      '<span class="kpi" style="border-color:#36B37E">driver suppression <b style="color:#006644">'+supp.toFixed(1)+'&times;</b></span>';
     var W=cv.width,H=cv.height, L=64,Rp=20,Tp=18,B=44;
     g.clearRect(0,0,W,H);
     // axes ranges: log time from tau1/50 to tau2*30
