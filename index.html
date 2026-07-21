@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Capacitive Crosstalk (Aggressor &rarr; Victim) &mdash; rev7</title>
+<title>Capacitive Crosstalk (Aggressor &rarr; Victim) &mdash; rev8</title>
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
 <style>
@@ -32,7 +32,7 @@
 </style>
 <div class="banner">
   <h1>&#9889; Capacitive Crosstalk &mdash; Aggressor &rarr; Victim</h1>
-  <div class="meta">Circuit Architect &nbsp;&bull;&nbsp; <b>rev7</b> &nbsp;&bull;&nbsp; R<sub>2</sub>=R<sub>in</sub>&#8214;R<sub>drv</sub> (driver-held sense node) &nbsp;&bull;&nbsp; &tau;<sub>1</sub> &#8810; &tau;<sub>2</sub></div>
+  <div class="meta">Circuit Architect &nbsp;&bull;&nbsp; <b>rev8</b> &nbsp;&bull;&nbsp; R<sub>2</sub>=R<sub>in</sub>&#8214;R<sub>drv</sub> (driver-held sense node) &nbsp;&bull;&nbsp; &tau;<sub>1</sub> &#8810; &tau;<sub>2</sub></div>
 </div>
 <div class="wrap">
 
@@ -161,14 +161,14 @@ the coupling <b>C<sub>1</sub></b> (spacing / guard / shield), or raise <b>C<sub>
 rise &tau;<sub>1</sub>.)</div>
 
 <h2 id="ex">4. Worked examples &mdash; real PCB nodes <span style="font-size:13px;font-weight:400">(editable via CSV import)</span></h2>
-<p>Realistic sense nodes. <span class="val">C<sub>1</sub></span> = AC-coupling / trace-coupling cap, <span class="val">R<sub>1</sub></span> = aggressor driver R<sub>out</sub>. The victim shunt is <b>R<sub>2</sub> = R<sub>in</sub> &#8214; R<sub>drv</sub></b> &mdash; sense input impedance in parallel with the <b>sense-node driver output impedance</b> (R<sub>drv</sub>=&infin; means an undriven / high-Z node), usually low so it <b>dominates R<sub>2</sub></b>. Columns compare the <span style="color:#0052CC;font-weight:700">actual</span> victim peak (exact 2-pole solve) with the estimate <span style="color:#5E6C84">V<sub>victim,pk</sub> est = V<sub>A</sub>C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>)</span> (open-node / worst case), and the <span style="color:#006644;font-weight:700">driver suppression</span> = est&divide;actual.</p>
+<p>Realistic sense nodes. <span class="val">C<sub>1</sub></span> = AC-coupling / trace-coupling cap, <span class="val">R<sub>1</sub></span> = aggressor driver R<sub>out</sub>. The victim shunt is <b>R<sub>2</sub> = R<sub>in</sub> &#8214; R<sub>drv</sub></b> &mdash; sense input impedance in parallel with the <b>sense-node driver output impedance</b> (R<sub>drv</sub>=&infin; means an undriven / high-Z node), usually low so it <b>dominates R<sub>2</sub></b>. Columns compare the <span style="color:#0052CC;font-weight:700">actual</span> victim peak (exact 2-pole solve) with the estimate <span style="color:#5E6C84">V<sub>victim,pk</sub> est = V<sub>A</sub>C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>)</span> (open-node / worst case), and the <span style="color:#006644;font-weight:700">margin</span> = (1&minus;actual&divide;est)&times;100% (how far the driver holds the victim below the worst-case divider; 0%=undriven, &rarr;100%=strongly held).</p>
 <div id="csvio" style="margin:14px 0;background:#F4F8FF;border:1px solid #B3D4FF;border-radius:6px;padding:12px 14px">
 <b>📥 Import / export nodes (CSV)</b> &mdash; columns <span class="val">node, dV(V), R<sub>out</sub>(Ω), C<sub>c</sub>(pF), R<sub>in</sub>(Ω), R<sub>drv</sub>(Ω; <code>inf</code>=undriven), C<sub>in</sub>(pF)</span> <span style="color:#5E6C84">(aliases <code>Va&rarr;dV, R1&rarr;Rout, C1&rarr;Cc, C2&rarr;Cin, R2&rarr;Rin</code> accepted)</span>. Engineering suffixes ok (<code>47k, 1M, 10p</code>). It also <b>imports an <a href="https://borenw.github.io/aggressor-victim-info/">aggressor-victim-info</a> / inductive CSV</b> &mdash; each aggressor is paired with each victim (C<sub>c</sub>=1&nbsp;pF, R<sub>drv</sub>=∞ defaults you then edit). <b>Paste below</b> <i>or</i> <b>browse a .csv</b>, then Load.
 <div style="margin:8px 0"><textarea id="csvText" rows="4" style="width:100%;font-family:Consolas,monospace;font-size:12px;border:1px solid #B3D4FF;border-radius:4px;padding:6px" placeholder="node,dV,Rout,Cc_pF,Rin,Rdrv,Cin_pF&#10;op-amp sense out,1.8,33,2,1M,10,8&#10;high-Z ADC,1.0,10,5,47k,inf,12&#10;regulated rail,3.3,50,10,1M,0.5,10"></textarea></div>
 <button class="btn" id="csvLoad">📥 Load into table</button><label class="btn" style="cursor:pointer">📂 Browse .csv<input type="file" id="csvFile" accept=".csv,.txt" style="display:none"></label><button class="btn" id="csvExport">📤 Download CSV</button><button class="btn" id="csvCopy">📋 Copy CSV</button><button class="btn sec" id="csvReset">↺ Reset defaults</button><span id="csvMsg" style="font-size:12.5px;color:#1f8a58;margin-left:8px;font-weight:600"></span>
 </div>
 <style>.btn{background:#0052CC;color:#fff;border:0;border-radius:4px;padding:7px 12px;font-size:13px;cursor:pointer;margin:5px 5px 0 0}.btn.sec{background:#42526E}.extab{font-size:12.5px}.extab .nd{color:#42526E;font-style:italic}.extab td.act{color:#0052CC;font-weight:700}.extab td.apx{color:#5E6C84}.extab td.c1{color:#0747A6;font-weight:600}.extab td.rd{color:#0052CC;font-weight:600}.extab td.sp{color:#006644;font-weight:700}.exwrap{overflow-x:auto}</style>
-<div class="exwrap"><table class="extab" id="captbl"><thead><tr><th>#</th><th>node</th><th>V<sub>A</sub></th><th>R<sub>1</sub></th><th>C<sub>1</sub></th><th>R<sub>in</sub></th><th>R<sub>drv</sub><br><span style="font-weight:400">driver</span></th><th>R<sub>2</sub>=&#8214;</th><th>C<sub>2</sub></th><th>V<sub>victim,pk</sub><br>actual</th><th>V<sub>victim,pk</sub> est<br><span style="font-weight:400">V<sub>A</sub>C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>)</span></th><th>driver<br>supp.</th></tr></thead><tbody></tbody></table></div>
+<div class="exwrap"><table class="extab" id="captbl"><thead><tr><th>#</th><th>node</th><th>V<sub>A</sub></th><th>R<sub>1</sub></th><th>C<sub>1</sub></th><th>R<sub>in</sub></th><th>R<sub>drv</sub><br><span style="font-weight:400">driver</span></th><th>R<sub>2</sub>=&#8214;</th><th>C<sub>2</sub></th><th>V<sub>victim,pk</sub><br>actual</th><th>V<sub>victim,pk</sub> est<br><span style="font-weight:400">V<sub>A</sub>C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>)</span></th><th>margin<br><span style="font-weight:400">vs worst-case</span></th></tr></thead><tbody></tbody></table></div>
 <div class="note">&#128200; <b>The driver is the dominant knob.</b> Undriven high-Z nodes (R<sub>drv</sub>=&infin;) hit the full divider; a stiff driver (sub-Ω reference/regulator) crushes the bump 10&ndash;50&times;. So specify the sense driver&rsquo;s output impedance &mdash; not just the coupling cap &mdash; when budgeting capacitive crosstalk. Edit rows via the CSV box above.</div>
 
 <h2 id="src">5. Sources</h2>
@@ -209,14 +209,14 @@ rise &tau;<sub>1</sub>.)</div>
   }
   function draw(){
     var m=calc();
-    var supp=m.VA*m.alpha/m.Vpk;
+    var supp=m.VA*m.alpha/m.Vpk, mgn=(1-1/supp)*100;
     document.getElementById('kpis').innerHTML=
       '<span class="kpi">R<sub>2</sub>=R<sub>in</sub>&#8214;R<sub>drv</sub> <b>'+(m.R2<1e3?m.R2.toPrecision(3)+' Ω':(m.R2/1e3).toPrecision(3)+' kΩ')+'</b></span>'+
       '<span class="kpi">&tau;<sub>1</sub> <b>'+fT(m.tau1)+'</b> (fast)</span>'+
       '<span class="kpi">&tau;<sub>2</sub>=R<sub>2</sub>(C<sub>1</sub>+C<sub>2</sub>) <b>'+fT(m.tau2)+'</b></span>'+
       '<span class="kpi">V<sub>victim,pk</sub> (actual) <b>'+fV(m.Vpk)+'</b></span>'+
       '<span class="kpi">V<sub>victim,pk</sub> est = V<sub>A</sub>C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>) <b>'+fV(m.VA*m.alpha)+'</b> <span style="color:#7A869A">(worst case)</span></span>'+
-      '<span class="kpi" style="border-color:#36B37E">driver suppression <b style="color:#006644">'+supp.toFixed(1)+'&times;</b></span>';
+      '<span class="kpi" style="border-color:#36B37E">margin (vs worst-case) <b style="color:#006644">'+mgn.toFixed(0)+'%</b></span>';
     var W=cv.width,H=cv.height, L=64,Rp=20,Tp=18,B=44;
     g.clearRect(0,0,W,H);
     // axes ranges: log time from tau1/50 to tau2*30
@@ -292,13 +292,13 @@ rise &tau;<sub>1</sub>.)</div>
     TB.innerHTML=NODES.map(function(n,i){
       var Va=+n.Va,R1=+n.R1,C1=n.C1*1e-12,Rin=+n.Rin,Rdrv=n.Rdrv,C2=n.C2*1e-12;
       var R2=isFinite(Rdrv)?(Rin*Rdrv/(Rin+Rdrv)):Rin;
-      var act=exactPeak(Va,R1,C1,R2,C2), est=Va*C1/(C1+C2), supp=est/act;
-      var hi=(isFinite(supp)&&supp>=2)?' style="background:#E3FCEF"':'';
+      var act=exactPeak(Va,R1,C1,R2,C2), est=Va*C1/(C1+C2), supp=est/act, mgn=(est>0&&isFinite(act))?(1-act/est)*100:NaN;
+      var hi=(isFinite(mgn)&&mgn>=50)?' style="background:#E3FCEF"':'';
       return '<tr'+hi+'><td>'+(i+1)+'</td><td class="nd">'+esc(n.node)+'</td><td>'+(+Va)+' V</td>'+
         '<td>'+fR(R1)+'</td><td class="c1">'+fC(n.C1)+'</td><td>'+fR(Rin)+'</td>'+
         '<td class="rd">'+(isFinite(Rdrv)?fR(Rdrv):'∞')+'</td><td><b>'+fR(R2)+'</b></td><td>'+fC(n.C2)+'</td>'+
         '<td class="act">'+fV(act)+'</td><td class="apx">'+fV(est)+'</td>'+
-        '<td class="sp">'+(isFinite(supp)?supp.toFixed(1)+'×':'—')+'</td></tr>';
+        '<td class="sp">'+(isFinite(mgn)?mgn.toFixed(0)+'%':'—')+'</td></tr>';
     }).join('');
   }
   // ---- CSV ----
