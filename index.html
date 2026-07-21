@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Capacitive Crosstalk (Aggressor &rarr; Victim) &mdash; rev1</title>
+<title>Capacitive Crosstalk (Aggressor &rarr; Victim) &mdash; rev2</title>
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
 <style>
@@ -32,7 +32,7 @@
 </style>
 <div class="banner">
   <h1>&#9889; Capacitive Crosstalk &mdash; Aggressor &rarr; Victim</h1>
-  <div class="meta">Circuit Architect &nbsp;&bull;&nbsp; <b>rev1</b> &nbsp;&bull;&nbsp; coupling cap C<sub>1</sub> through R<sub>1</sub> into a victim R<sub>2</sub>&#8214;C<sub>2</sub> node &nbsp;&bull;&nbsp; &tau;<sub>1</sub> &#8810; &tau;<sub>2</sub></div>
+  <div class="meta">Circuit Architect &nbsp;&bull;&nbsp; <b>rev2</b> &nbsp;&bull;&nbsp; coupling cap C<sub>1</sub> through R<sub>1</sub> into a victim R<sub>2</sub>&#8214;C<sub>2</sub> node &nbsp;&bull;&nbsp; &tau;<sub>1</sub> &#8810; &tau;<sub>2</sub></div>
 </div>
 <div class="wrap">
 
@@ -110,9 +110,17 @@ $$\boxed{\;V_{victim,\,pk}=V_A\,\frac{C_1}{C_1+C_2}\left(\frac{\tau_1}{\tau_2}\r
 <p>As \(R_1\to0\) (so \(\tau_1\to0\)) the exponent \(\to0\), the factor \(\to1\), and the peak becomes the <b>ideal capacitive
 divider</b> reached <i>instantaneously</i> &mdash; the dashed reference in &sect;3:</p>
 $$\boxed{\;V_{victim,\,pk}\big|_{R_1=0}=V_A\,\frac{C_1}{C_1+C_2}\;}$$
-<div class="note">&#128161; Because \(\tau_1\ll\tau_2\), the \((\tau_1/\tau_2)^{\tau_1/(\tau_2-\tau_1)}\) factor is only a hair below 1:
-a finite R<sub>1</sub> merely <b>slows the rise</b> (it can't exceed the divider), so the peak sits just under
-\(V_A\,C_1/(C_1+C_2)\).</div>
+<div class="note">&#128161; <b>Intuitive approximation.</b> When <span class="val">R<sub>1</sub>C<sub>1</sub> &#8810; R<sub>2</sub>C<sub>2</sub></span>
+(\(\tau_1\ll\tau_2\)) the \((\tau_1/\tau_2)^{\tau_1/(\tau_2-\tau_1)}\) factor \(\to1\) and drops out, leaving just the
+<b>capacitive divider</b>:
+$$V_{victim,\,pk}\;\approx\;V_A\,\frac{C_1}{C_1+C_2}\qquad\Big(\approx V_A\,\tfrac{C_1}{C_2}\ \text{ if }C_1\ll C_2\Big)$$
+<b>Why:</b> the aggressor edge dumps charge onto the victim through C<sub>1</sub> <i>faster than R<sub>2</sub> can drain it</i>,
+so the node reaches the full C<sub>1</sub>&ndash;C<sub>2</sub> divider before it decays. R<sub>1</sub> only sets <i>how fast</i>
+it gets there (\(\tau_1\)); R<sub>2</sub> sets <i>how long</i> it lingers (\(\tau_2\)); <b>neither sets the height</b> &mdash;
+the caps do.<br>
+<span style="font-size:13px;color:#42526E">Accuracy (always a slight over-read &rarr; conservative): &asymp;0.7% at \(\tau_1/\tau_2{=}10^{-3}\),
+&asymp;5% at \(10^{-2}\), &asymp;29% at \(0.1\). The <span class="val">C<sub>1</sub>/C<sub>2</sub></span> form needs a genuinely
+small coupling cap (C<sub>1</sub>&#8810;C<sub>2</sub>).</span></div>
 
 <h2 id="sim">3. Interactive transient</h2>
 <p>V<sub>victim</sub>(t) on a <b>log-time</b> axis (so the ps rise and the ns decay both show). The
@@ -175,7 +183,7 @@ victim <b>C<sub>2</sub></b>. R<sub>1</sub> only stretches the rise (\(\tau_1\));
       '<span class="kpi">&tau;<sub>2</sub> <b>'+fT(m.tau2)+'</b> (slow)</span>'+
       '<span class="kpi">divider &alpha;=C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>) <b>'+(m.alpha).toPrecision(3)+'</b></span>'+
       '<span class="kpi">V<sub>victim,pk</sub> <b>'+fV(m.Vpk)+'</b> @ '+fT(m.tpk)+'</span>'+
-      '<span class="kpi">R<sub>1</sub>=0 peak <b>'+fV(m.VA*m.alpha)+'</b></span>';
+      '<span class="kpi">&asymp; divider V<sub>A</sub>C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>) <b>'+fV(m.VA*m.alpha)+'</b> <span style="color:#7A869A">(+'+((m.alpha*m.VA/m.Vpk-1)*100).toFixed(1)+'%)</span></span>';
     var W=cv.width,H=cv.height, L=64,Rp=20,Tp=18,B=44;
     g.clearRect(0,0,W,H);
     // axes ranges: log time from tau1/50 to tau2*30
