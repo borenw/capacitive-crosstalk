@@ -1,0 +1,221 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capacitive Crosstalk (Aggressor &rarr; Victim) &mdash; rev1</title>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+<style>
+  body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#172B4D;background:#fff;margin:0;line-height:1.55}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px 60px}
+  .banner{background:#0052CC;color:#fff;padding:22px 24px;border-radius:0 0 4px 4px}
+  .banner h1{margin:0;font-size:24px}.banner .meta{font-size:13px;opacity:.9;margin-top:6px}
+  h2{background:#0052CC;color:#fff;font-size:18px;padding:8px 14px;border-radius:4px;margin-top:36px}
+  h3{color:#0052CC;border-bottom:2px solid #DEEBFF;padding-bottom:4px}
+  .toc{background:#F4F5F7;border:1px solid #DFE1E6;border-left:4px solid #0052CC;border-radius:4px;padding:14px 22px;margin-top:22px}
+  .toc a{color:#0052CC;text-decoration:none}.toc a:hover{text-decoration:underline}.toc ul{margin:6px 0}.toc li{margin:3px 0}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+  th{background:#DEEBFF;color:#172B4D;text-align:left;padding:8px 10px;border:1px solid #B3D4FF}
+  td{padding:8px 10px;border:1px solid #DFE1E6}
+  .note{background:#E3FCEF;border-left:4px solid #36B37E;padding:10px 14px;border-radius:4px;margin:14px 0}
+  .warn{background:#FFFAE6;border-left:4px solid #FFAB00;padding:10px 14px;border-radius:4px;margin:14px 0}
+  .disc{background:#FFEBE6;border-left:4px solid #DE350B;padding:10px 14px;border-radius:4px;font-size:13px;color:#42526E;margin-top:22px}
+  .val{font-family:SFMono-Regular,Consolas,monospace;color:#0747A6}
+  .fig{text-align:center;margin:16px 0}.cap{font-size:12.5px;color:#7A869A;margin-top:6px}
+  .ctrl{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;background:#F4F8FF;border:1px solid #B3D4FF;border-radius:6px;padding:14px 16px;margin:14px 0}
+  .ctrl label{font-size:12px;color:#42526E;display:block}
+  .ctrl input{width:90px;padding:6px 8px;border:1px solid #4C9AFF;border-radius:4px;font-family:SFMono-Regular,Consolas,monospace;font-size:14px;text-align:right}
+  .kpi{display:inline-block;background:#fff;border:1px solid #DFE1E6;border-radius:6px;padding:8px 14px;margin:4px 8px 0 0;font-size:14px}
+  .kpi b{color:#0052CC}
+  canvas{max-width:100%;border:1px solid #DFE1E6;border-radius:6px;background:#fff}
+  .lgd{font-size:13px;margin:8px 0}.sw{display:inline-block;width:26px;height:0;vertical-align:middle;margin-right:5px}
+  footer{max-width:900px;margin:40px auto 24px;padding:16px 20px;border-top:1px solid #d6dbe3;font:14px Georgia,serif;color:#5a6472;text-align:center}
+  footer a{color:#0052CC;text-decoration:none;font-weight:600}
+</style>
+<div class="banner">
+  <h1>&#9889; Capacitive Crosstalk &mdash; Aggressor &rarr; Victim</h1>
+  <div class="meta">Circuit Architect &nbsp;&bull;&nbsp; <b>rev1</b> &nbsp;&bull;&nbsp; coupling cap C<sub>1</sub> through R<sub>1</sub> into a victim R<sub>2</sub>&#8214;C<sub>2</sub> node &nbsp;&bull;&nbsp; &tau;<sub>1</sub> &#8810; &tau;<sub>2</sub></div>
+</div>
+<div class="wrap">
+
+<div class="toc"><b>&#128203; Contents</b>
+ <ul>
+   <li><a href="#sch">1. Circuit &amp; mechanism</a></li>
+   <li><a href="#fp">2. First-principles &mdash; transfer function, &tau;<sub>1</sub>/&tau;<sub>2</sub>, closed-form peak</a></li>
+   <li><a href="#sim">3. Interactive transient (label &tau;<sub>1</sub>, dashed R<sub>1</sub>=0 reference)</a></li>
+   <li><a href="#src">4. Sources</a></li>
+ </ul>
+</div>
+
+<h2 id="sch">1. Circuit &amp; mechanism</h2>
+<p>A fast aggressor edge <span class="val">V<sub>agg</sub></span> couples to a victim net through the <b>mutual (coupling)
+capacitance C<sub>1</sub></b>. The aggressor drives through its source resistance <span class="val">R<sub>1</sub></span>;
+the victim node sees its own load <span class="val">R<sub>2</sub> &#8214; C<sub>2</sub></span> to ground. The coupling cap
+is a <b>high-pass</b>: only the <i>edge</i> (dV/dt) gets through, producing a bump on the victim that <b>rises fast and
+decays slowly</b>.</p>
+<div class="fig">
+<svg viewBox="0 0 640 260" width="100%" style="max-width:600px" font-family="Georgia,serif">
+  <rect width="640" height="260" fill="#fff"/>
+  <!-- aggressor source -->
+  <circle cx="60" cy="130" r="24" fill="#fff" stroke="#172B4D" stroke-width="2"/>
+  <path d="M48,130 q6,-11 12,0 t12,0" fill="none" stroke="#DE350B" stroke-width="2"/>
+  <text x="16" y="126" font-size="15" fill="#172B4D">V</text><text x="28" y="131" font-size="10" fill="#DE350B">agg</text>
+  <line x1="60" y1="106" x2="60" y2="70" stroke="#172B4D" stroke-width="2"/>
+  <line x1="60" y1="154" x2="60" y2="200" stroke="#172B4D" stroke-width="2"/>
+  <!-- R1 -->
+  <line x1="60" y1="70" x2="120" y2="70" stroke="#172B4D" stroke-width="2"/>
+  <polyline points="120,70 128,60 138,80 148,60 158,80 168,60 176,70" fill="none" stroke="#DE350B" stroke-width="2"/>
+  <text x="132" y="50" font-size="15" fill="#DE350B">R</text><text x="144" y="55" font-size="10" fill="#DE350B">1</text>
+  <line x1="176" y1="70" x2="240" y2="70" stroke="#172B4D" stroke-width="2"/>
+  <!-- C1 coupling -->
+  <line x1="240" y1="58" x2="240" y2="82" stroke="#172B4D" stroke-width="2"/>
+  <line x1="256" y1="58" x2="256" y2="82" stroke="#172B4D" stroke-width="2"/>
+  <text x="238" y="46" font-size="15" fill="#0052CC">C</text><text x="250" y="51" font-size="10" fill="#0052CC">1</text>
+  <line x1="256" y1="70" x2="400" y2="70" stroke="#172B4D" stroke-width="2"/>
+  <!-- victim node -->
+  <circle cx="400" cy="70" r="3.5" fill="#172B4D"/>
+  <text x="410" y="60" font-size="15" fill="#0052CC">V</text><text x="422" y="65" font-size="9" fill="#0052CC">victim</text>
+  <!-- R2 -->
+  <line x1="400" y1="70" x2="400" y2="110" stroke="#172B4D" stroke-width="2"/>
+  <polyline points="400,110 390,118 410,128 390,138 410,148 390,158 400,166" fill="none" stroke="#172B4D" stroke-width="2"/>
+  <text x="360" y="140" font-size="15" fill="#172B4D">R</text><text x="372" y="145" font-size="10" fill="#172B4D">2</text>
+  <line x1="400" y1="166" x2="400" y2="200" stroke="#172B4D" stroke-width="2"/>
+  <!-- C2 -->
+  <line x1="490" y1="70" x2="490" y2="118" stroke="#172B4D" stroke-width="2"/>
+  <line x1="400" y1="70" x2="490" y2="70" stroke="#172B4D" stroke-width="2"/>
+  <line x1="474" y1="118" x2="506" y2="118" stroke="#172B4D" stroke-width="2"/>
+  <line x1="474" y1="126" x2="506" y2="126" stroke="#172B4D" stroke-width="2"/>
+  <text x="512" y="126" font-size="15" fill="#0052CC">C</text><text x="524" y="131" font-size="10" fill="#0052CC">2</text>
+  <line x1="490" y1="126" x2="490" y2="200" stroke="#172B4D" stroke-width="2"/>
+  <!-- ground rail -->
+  <line x1="60" y1="200" x2="490" y2="200" stroke="#172B4D" stroke-width="2"/>
+  <line x1="266" y1="200" x2="266" y2="214" stroke="#172B4D" stroke-width="2"/>
+  <line x1="254" y1="214" x2="278" y2="214" stroke="#172B4D" stroke-width="2"/>
+  <line x1="258" y1="219" x2="274" y2="219" stroke="#172B4D" stroke-width="2"/>
+  <line x1="262" y1="224" x2="270" y2="224" stroke="#172B4D" stroke-width="2"/>
+</svg>
+<div class="cap">Figure 1 &mdash; aggressor V<sub>agg</sub> couples through R<sub>1</sub>&ndash;C<sub>1</sub> to the victim node, loaded by R<sub>2</sub>&#8214;C<sub>2</sub>.</div>
+</div>
+
+<h2 id="fp">2. First-principles</h2>
+<p>Node equation at V<sub>victim</sub>, aggressor branch admittance \(Y_1=\dfrac{sC_1}{1+sR_1C_1}\), load admittance
+\(Y_2=\tfrac1{R_2}+sC_2\). The transfer function is a <b>band-pass</b> (a zero at the origin, two poles):</p>
+$$\frac{V_{victim}}{V_{agg}}=\frac{Y_1}{Y_1+Y_2}=\frac{sR_2C_1}{s^2R_1R_2C_1C_2+s\,(R_2C_1+R_2C_2+R_1C_1)+1}$$
+<p>For a step aggressor \(V_{agg}=V_A\), and with <b>well-separated time constants</b> \(\tau_1\ll\tau_2\), the two poles give a
+<b>double-exponential</b> pulse &mdash; a fast rise (\(\tau_1\)) and a slow decay (\(\tau_2\)):</p>
+$$\boxed{\;\tau_1=R_1\,\frac{C_1C_2}{C_1+C_2}\quad(\text{fast, rise}),\qquad \tau_2=R_2\,(C_1+C_2)\quad(\text{slow, decay})\;}$$
+$$V_{victim}(t)=\frac{V_A\,R_2C_1}{\tau_2-\tau_1}\Big(e^{-t/\tau_2}-e^{-t/\tau_1}\Big)$$
+<p>Setting \(\dot V_{victim}=0\) gives the peak time \(t_{pk}=\dfrac{\tau_1\tau_2}{\tau_2-\tau_1}\ln\!\dfrac{\tau_2}{\tau_1}\).
+Substituting back and using \(\tau_2=R_2(C_1+C_2)\) collapses the prefactor to the capacitive divider
+\(\alpha=\dfrac{C_1}{C_1+C_2}\), giving the <b>closed-form victim peak</b>:</p>
+$$\boxed{\;V_{victim,\,pk}=V_A\,\frac{C_1}{C_1+C_2}\left(\frac{\tau_1}{\tau_2}\right)^{\tau_1/(\tau_2-\tau_1)}\;}$$
+<p>As \(R_1\to0\) (so \(\tau_1\to0\)) the exponent \(\to0\), the factor \(\to1\), and the peak becomes the <b>ideal capacitive
+divider</b> reached <i>instantaneously</i> &mdash; the dashed reference in &sect;3:</p>
+$$\boxed{\;V_{victim,\,pk}\big|_{R_1=0}=V_A\,\frac{C_1}{C_1+C_2}\;}$$
+<div class="note">&#128161; Because \(\tau_1\ll\tau_2\), the \((\tau_1/\tau_2)^{\tau_1/(\tau_2-\tau_1)}\) factor is only a hair below 1:
+a finite R<sub>1</sub> merely <b>slows the rise</b> (it can't exceed the divider), so the peak sits just under
+\(V_A\,C_1/(C_1+C_2)\).</div>
+
+<h2 id="sim">3. Interactive transient</h2>
+<p>V<sub>victim</sub>(t) on a <b>log-time</b> axis (so the ps rise and the ns decay both show). The
+<span style="color:#0052CC;font-weight:600">solid</span> curve is the R<sub>1</sub>-limited response; the
+<span style="color:#7A869A;font-weight:600">dashed</span> curve is the <b>R<sub>1</sub>=0</b> ideal-divider reference. The
+<span style="color:#DE350B;font-weight:600">&tau;<sub>1</sub></span> marker shows the fast rise; the peak is dotted.</p>
+<div class="ctrl">
+  <div><label>V<sub>A</sub> (V)</label><input id="iVA" value="1"></div>
+  <div><label>R<sub>1</sub> (&Omega;)</label><input id="iR1" value="50"></div>
+  <div><label>C<sub>1</sub> (pF)</label><input id="iC1" value="1"></div>
+  <div><label>R<sub>2</sub> (k&Omega;)</label><input id="iR2" value="10"></div>
+  <div><label>C<sub>2</sub> (pF)</label><input id="iC2" value="5"></div>
+</div>
+<div id="kpis"></div>
+<div class="fig"><canvas id="cv" width="900" height="440"></canvas>
+<div class="cap">Figure 2 &mdash; capacitive-crosstalk transient. Solid = with R<sub>1</sub>; dashed = R<sub>1</sub>=0 ideal divider; &tau;<sub>1</sub> &amp; &tau;<sub>2</sub> marked.</div></div>
+<div class="warn"><b>Design takeaway.</b> The victim bump peaks at \(V_A\,C_1/(C_1+C_2)\) &mdash; set by the <b>capacitive divider</b>,
+not R<sub>1</sub>. To cut it: shrink the coupling <b>C<sub>1</sub></b> (spacing / guard trace / ground shield) or raise the
+victim <b>C<sub>2</sub></b>. R<sub>1</sub> only stretches the rise (\(\tau_1\)); R<sub>2</sub> sets how long the bump lingers (\(\tau_2\)).</div>
+
+<h2 id="src">4. Sources</h2>
+<ol class="refs" style="font-size:13px">
+<li>H. Johnson &amp; M. Graham, <i>High-Speed Digital Design: A Handbook of Black Magic</i> &mdash; capacitive crosstalk, coupling-cap high-pass.</li>
+<li>Standard RC band-pass / double-exponential step response (two-pole network).</li>
+</ol>
+<div class="disc"><b>Disclaimer.</b> AI-generated teaching model; verify formulas and values against primary sources / a field solver before use.</div>
+</div>
+
+<footer><a href="https://borenw.github.io/">Page 31 &middot; Bo's Engineering Curriculum</a></footer>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'), g=cv.getContext('2d');
+  var ids=['iVA','iR1','iC1','iR2','iC2'];
+  function num(id){return parseFloat(document.getElementById(id).value);}
+  function fT(s){var a=Math.abs(s);return a<1e-9?(s*1e12).toPrecision(3)+' ps':a<1e-6?(s*1e9).toPrecision(3)+' ns':a<1e-3?(s*1e6).toPrecision(3)+' µs':(s*1e3).toPrecision(3)+' ms';}
+  function fV(v){var a=Math.abs(v);return a<1e-3?(v*1e6).toPrecision(3)+' µV':a<1?(v*1e3).toPrecision(3)+' mV':v.toPrecision(3)+' V';}
+  function calc(){
+    var VA=num('iVA'), R1=num('iR1'), C1=num('iC1')*1e-12, R2=num('iR2')*1e3, C2=num('iC2')*1e-12;
+    var alpha=C1/(C1+C2);
+    var tau1=R1*C1*C2/(C1+C2), tau2=R2*(C1+C2);
+    // exact poles of s^2 R1R2C1C2 + s(R2C1+R2C2+R1C1) + 1 for the plotted curve
+    var a=R1*R2*C1*C2, b=R2*C1+R2*C2+R1*C1;
+    var disc=Math.sqrt(Math.max(b*b-4*a,0));
+    var t1e = (b-disc)/(2*a), t2e=(b+disc)/(2*a);           // 1/tau (rates); larger rate = faster
+    var tauF=1/t1e>1/t2e?1/t2e:1/t1e, tauS=1/t1e>1/t2e?1/t1e:1/t2e; // fast, slow
+    var A0=VA*R2*C1/(tauS-tauF);
+    function Vsim(t){return A0*(Math.exp(-t/tauS)-Math.exp(-t/tauF));}
+    function Videal(t){return VA*alpha*Math.exp(-t/tau2);}   // R1=0 (instant jump then decay)
+    // peak (closed form on the well-separated taus)
+    var expo=tau1/(tau2-tau1);
+    var Vpk=VA*alpha*Math.pow(tau1/tau2,expo);
+    var tpk=tau1*tau2/(tau2-tau1)*Math.log(tau2/tau1);
+    return {VA:VA,alpha:alpha,tau1:tau1,tau2:tau2,tauF:tauF,tauS:tauS,Vsim:Vsim,Videal:Videal,Vpk:Vpk,tpk:tpk};
+  }
+  function draw(){
+    var m=calc();
+    document.getElementById('kpis').innerHTML=
+      '<span class="kpi">&tau;<sub>1</sub> <b>'+fT(m.tau1)+'</b> (fast)</span>'+
+      '<span class="kpi">&tau;<sub>2</sub> <b>'+fT(m.tau2)+'</b> (slow)</span>'+
+      '<span class="kpi">divider &alpha;=C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>) <b>'+(m.alpha).toPrecision(3)+'</b></span>'+
+      '<span class="kpi">V<sub>victim,pk</sub> <b>'+fV(m.Vpk)+'</b> @ '+fT(m.tpk)+'</span>'+
+      '<span class="kpi">R<sub>1</sub>=0 peak <b>'+fV(m.VA*m.alpha)+'</b></span>';
+    var W=cv.width,H=cv.height, L=64,Rp=20,Tp=18,B=44;
+    g.clearRect(0,0,W,H);
+    // axes ranges: log time from tau1/50 to tau2*30
+    var t0=m.tau1/50, t1=m.tau2*30, lx0=Math.log10(t0), lx1=Math.log10(t1);
+    var ymax=Math.max(m.VA*m.alpha*1.12, m.Vpk*1.12);
+    function X(t){return L+(Math.log10(t)-lx0)/(lx1-lx0)*(W-L-Rp);}
+    function Y(v){return H-B-(v/ymax)*(H-B-Tp);}
+    // grid + x ticks (decades)
+    g.strokeStyle='#EBECF0';g.fillStyle='#7A869A';g.font='11px Consolas';g.textAlign='center';g.lineWidth=1;
+    for(var d=Math.ceil(lx0);d<=Math.floor(lx1);d++){
+      var xx=X(Math.pow(10,d)); g.beginPath();g.moveTo(xx,Tp);g.lineTo(xx,H-B);g.stroke();
+      var tv=Math.pow(10,d), lab=tv<1e-9?(tv*1e12)+'ps':tv<1e-6?(tv*1e9)+'ns':tv<1e-3?(tv*1e6)+'µs':(tv*1e3)+'ms';
+      g.fillText(lab,xx,H-B+16);
+    }
+    // y ticks
+    g.textAlign='right';
+    for(var k=0;k<=4;k++){var vv=ymax*k/4, yy=Y(vv);g.strokeStyle='#EBECF0';g.beginPath();g.moveTo(L,yy);g.lineTo(W-Rp,yy);g.stroke();g.fillStyle='#7A869A';g.fillText((vv*1e3).toFixed(0),L-6,yy+4);}
+    g.save();g.translate(16,H/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillStyle='#42526E';g.fillText('V_victim  [mV]',0,0);g.restore();
+    g.textAlign='center';g.fillStyle='#42526E';g.fillText('time (log)',(L+W-Rp)/2,H-6);
+    // sample curves
+    var N=600;
+    function plot(fn,color,dash){g.strokeStyle=color;g.lineWidth=2.2;g.setLineDash(dash||[]);g.beginPath();
+      for(var i=0;i<=N;i++){var lt=lx0+(lx1-lx0)*i/N, t=Math.pow(10,lt), v=fn(t); var x=X(t),y=Y(v); i?g.lineTo(x,y):g.moveTo(x,y);}
+      g.stroke();g.setLineDash([]);}
+    plot(m.Videal,'#7A869A',[7,5]);     // R1=0 dashed reference
+    plot(m.Vsim,'#0052CC');             // with R1 (solid)
+    // tau1 marker
+    var xt1=X(m.tau1); g.strokeStyle='#DE350B';g.lineWidth=1.5;g.setLineDash([4,4]);g.beginPath();g.moveTo(xt1,Tp);g.lineTo(xt1,H-B);g.stroke();g.setLineDash([]);
+    g.fillStyle='#DE350B';g.textAlign='left';g.font='bold 13px Consolas';g.fillText('τ₁',xt1+4,Tp+14);
+    // tau2 marker
+    var xt2=X(m.tau2); g.strokeStyle='#6554C0';g.lineWidth=1.5;g.setLineDash([4,4]);g.beginPath();g.moveTo(xt2,Tp);g.lineTo(xt2,H-B);g.stroke();g.setLineDash([]);
+    g.fillStyle='#6554C0';g.fillText('τ₂',xt2+4,Tp+14);
+    // peak dot
+    var px=X(m.tpk),py=Y(m.Vpk); g.fillStyle='#0052CC';g.beginPath();g.arc(px,py,4,0,7);g.fill();
+    g.setLineDash([2,3]);g.strokeStyle='#0052CC';g.lineWidth=1;g.beginPath();g.moveTo(px,py);g.lineTo(px,H-B);g.stroke();g.setLineDash([]);
+    g.textAlign='left';g.fillStyle='#0052CC';g.font='12px Consolas';g.fillText('peak '+fV(m.Vpk),px+7,py-6);
+    // R1=0 peak label
+    var y0=Y(m.VA*m.alpha);g.fillStyle='#7A869A';g.fillText('R₁=0: '+fV(m.VA*m.alpha),X(m.tau1/8),y0-6);
+  }
+  ids.forEach(function(id){document.getElementById(id).addEventListener('input',draw);});
+  draw();
+})();
+</script>
