@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Capacitive Crosstalk (Aggressor &rarr; Victim) &mdash; rev2</title>
+<title>Capacitive Crosstalk (Aggressor &rarr; Victim) &mdash; rev3</title>
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
 <style>
@@ -32,7 +32,7 @@
 </style>
 <div class="banner">
   <h1>&#9889; Capacitive Crosstalk &mdash; Aggressor &rarr; Victim</h1>
-  <div class="meta">Circuit Architect &nbsp;&bull;&nbsp; <b>rev2</b> &nbsp;&bull;&nbsp; coupling cap C<sub>1</sub> through R<sub>1</sub> into a victim R<sub>2</sub>&#8214;C<sub>2</sub> node &nbsp;&bull;&nbsp; &tau;<sub>1</sub> &#8810; &tau;<sub>2</sub></div>
+  <div class="meta">Circuit Architect &nbsp;&bull;&nbsp; <b>rev3</b> &nbsp;&bull;&nbsp; coupling cap C<sub>1</sub> through R<sub>1</sub> into a victim R<sub>2</sub>&#8214;C<sub>2</sub> node &nbsp;&bull;&nbsp; &tau;<sub>1</sub> &#8810; &tau;<sub>2</sub></div>
 </div>
 <div class="wrap">
 
@@ -41,7 +41,8 @@
    <li><a href="#sch">1. Circuit &amp; mechanism</a></li>
    <li><a href="#fp">2. First-principles &mdash; transfer function, &tau;<sub>1</sub>/&tau;<sub>2</sub>, closed-form peak</a></li>
    <li><a href="#sim">3. Interactive transient (label &tau;<sub>1</sub>, dashed R<sub>1</sub>=0 reference)</a></li>
-   <li><a href="#src">4. Sources</a></li>
+   <li><a href="#ex">4. Worked examples &mdash; 10 real PCB nodes</a></li>
+   <li><a href="#src">5. Sources</a></li>
  </ul>
 </div>
 
@@ -141,7 +142,24 @@ small coupling cap (C<sub>1</sub>&#8810;C<sub>2</sub>).</span></div>
 not R<sub>1</sub>. To cut it: shrink the coupling <b>C<sub>1</sub></b> (spacing / guard trace / ground shield) or raise the
 victim <b>C<sub>2</sub></b>. R<sub>1</sub> only stretches the rise (\(\tau_1\)); R<sub>2</sub> sets how long the bump lingers (\(\tau_2\)).</div>
 
-<h2 id="src">4. Sources</h2>
+<h2 id="ex">4. Worked examples &mdash; 10 real PCB nodes</h2>
+<p>Ten realistic sensing nodes: <span class="val">C<sub>1</sub></span> = AC-coupling / trace-coupling cap, <span class="val">R<sub>1</sub></span> = aggressor driver R<sub>out</sub>, <span class="val">R<sub>2</sub>&#8214;C<sub>2</sub></span> = the voltage-sensing input. The <b>R<sub>2</sub>C<sub>2</sub>/R<sub>1</sub>C<sub>1</sub></b> column is the fast-rise-vs-slow-decay margin (&#8811;1 &rArr; the divider approximation is essentially exact). Last columns compare <span style="color:#0052CC;font-weight:700">V<sub>victim,pk</sub> actual</span> (exact 2-pole solve) with the simple <span style="color:#5E6C84">approximation V<sub>A</sub>&middot;C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>)</span>.</p>
+<style>.extab{font-size:13px}.extab td.act{color:#0052CC;font-weight:700}.extab td.apx{color:#5E6C84}.extab td.c1{color:#0747A6;font-weight:600}.extab td:last-child{color:#7A869A}</style>
+<table class="extab"><tr><th>#</th><th>V<sub>A</sub></th><th>R<sub>1</sub><br><span style="font-weight:400">driver R<sub>out</sub></span></th><th>C<sub>1</sub><br><span style="font-weight:400">AC couple</span></th><th>R<sub>2</sub><br><span style="font-weight:400">sense in</span></th><th>C<sub>2</sub><br><span style="font-weight:400">sense in</span></th><th>R<sub>2</sub>C<sub>2</sub>/R<sub>1</sub>C<sub>1</sub></th><th>V<sub>victim,pk</sub><br>actual</th><th>&asymp; V<sub>A</sub>&middot;<sup>C<sub>1</sub></sup>&frasl;<sub>C<sub>1</sub>+C<sub>2</sub></sub></th><th>err</th></tr>
+<tr><td>1</td><td>3.3&nbsp;V</td><td>50&nbsp;Ω</td><td class="c1">0.5&nbsp;pF</td><td>100&nbsp;kΩ</td><td>5&nbsp;pF</td><td><b>20,000</b></td><td class="act">299.9&nbsp;mV</td><td class="apx">300.0&nbsp;mV</td><td>+0.0%</td></tr>
+<tr><td>2</td><td>1.8&nbsp;V</td><td>33&nbsp;Ω</td><td class="c1">1&nbsp;pF</td><td>1&nbsp;MΩ</td><td>8&nbsp;pF</td><td><b>242,000</b></td><td class="act">200.0&nbsp;mV</td><td class="apx">200.0&nbsp;mV</td><td>+0.0%</td></tr>
+<tr><td>3</td><td>5.0&nbsp;V</td><td>22&nbsp;Ω</td><td class="c1">2&nbsp;pF</td><td>10&nbsp;kΩ</td><td>10&nbsp;pF</td><td><b>2,270</b></td><td class="act">831.2&nbsp;mV</td><td class="apx">833.3&nbsp;mV</td><td>+0.3%</td></tr>
+<tr><td>4</td><td>3.3&nbsp;V</td><td>75&nbsp;Ω</td><td class="c1">0.2&nbsp;pF</td><td>1&nbsp;MΩ</td><td>4&nbsp;pF</td><td><b>267,000</b></td><td class="act">157.1&nbsp;mV</td><td class="apx">157.1&nbsp;mV</td><td>+0.0%</td></tr>
+<tr><td>5</td><td>1.0&nbsp;V</td><td>10&nbsp;Ω</td><td class="c1">5&nbsp;pF</td><td>47&nbsp;kΩ</td><td>12&nbsp;pF</td><td><b>11,300</b></td><td class="act">294.0&nbsp;mV</td><td class="apx">294.1&nbsp;mV</td><td>+0.0%</td></tr>
+<tr style="background:#FFF7E6"><td>6</td><td>3.3&nbsp;V</td><td>50&nbsp;Ω</td><td class="c1">10&nbsp;pF</td><td>1&nbsp;kΩ</td><td>10&nbsp;pF</td><td><b>20.0</b></td><td class="act">1.54&nbsp;V</td><td class="apx">1.65&nbsp;V</td><td>+6.9%</td></tr>
+<tr><td>7</td><td>1.8&nbsp;V</td><td>40&nbsp;Ω</td><td class="c1">100&nbsp;pF</td><td>100&nbsp;kΩ</td><td>6&nbsp;pF</td><td><b>150</b></td><td class="act">1.70&nbsp;V</td><td class="apx">1.70&nbsp;V</td><td>+0.1%</td></tr>
+<tr><td>8</td><td>5.0&nbsp;V</td><td>25&nbsp;Ω</td><td class="c1">1&nbsp;nF</td><td>10&nbsp;kΩ</td><td>15&nbsp;pF</td><td><b>6.0</b></td><td class="act">4.91&nbsp;V</td><td class="apx">4.93&nbsp;V</td><td>+0.3%</td></tr>
+<tr><td>9</td><td>3.3&nbsp;V</td><td>60&nbsp;Ω</td><td class="c1">0.1&nbsp;pF</td><td>10&nbsp;MΩ</td><td>2&nbsp;pF</td><td><b>3,330,000</b></td><td class="act">157.1&nbsp;mV</td><td class="apx">157.1&nbsp;mV</td><td>+0.0%</td></tr>
+<tr><td>10</td><td>2.5&nbsp;V</td><td>33&nbsp;Ω</td><td class="c1">22&nbsp;pF</td><td>4.7&nbsp;kΩ</td><td>10&nbsp;pF</td><td><b>64.7</b></td><td class="act">1.70&nbsp;V</td><td class="apx">1.72&nbsp;V</td><td>+1.3%</td></tr>
+</table>
+<div class="note">&#128200; The approximation tracks the exact peak to a fraction of a percent for real high-Z sensing nodes (rows with big ratios). <b>Row 6</b> (highlighted: comparable caps, R<sub>2</sub>C<sub>2</sub>/R<sub>1</sub>C<sub>1</sub>=20) over-reads ~7%. <b>Row 8</b> stays accurate despite a ratio of only 6 &mdash; because C<sub>1</sub>&#8811;C<sub>2</sub> makes the true \(\tau_1/\tau_2=\tfrac{R_1C_1}{R_2C_2}\big(\tfrac{C_2}{C_1+C_2}\big)^2\) far smaller than R<sub>1</sub>C<sub>1</sub>/R<sub>2</sub>C<sub>2</sub>. So the ratio is a handy guide, but the real accuracy knob is \(\tau_1/\tau_2\).</div>
+
+<h2 id="src">5. Sources</h2>
 <ol class="refs" style="font-size:13px">
 <li>H. Johnson &amp; M. Graham, <i>High-Speed Digital Design: A Handbook of Black Magic</i> &mdash; capacitive crosstalk, coupling-cap high-pass.</li>
 <li>Standard RC band-pass / double-exponential step response (two-pole network).</li>
