@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Capacitive Crosstalk (Aggressor &rarr; Victim) &mdash; rev4</title>
+<title>Capacitive Crosstalk (Aggressor &rarr; Victim) &mdash; rev5</title>
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
 <style>
@@ -32,7 +32,7 @@
 </style>
 <div class="banner">
   <h1>&#9889; Capacitive Crosstalk &mdash; Aggressor &rarr; Victim</h1>
-  <div class="meta">Circuit Architect &nbsp;&bull;&nbsp; <b>rev4</b> &nbsp;&bull;&nbsp; R<sub>2</sub>=R<sub>in</sub>&#8214;R<sub>drv</sub> (driver-held sense node) &nbsp;&bull;&nbsp; &tau;<sub>1</sub> &#8810; &tau;<sub>2</sub></div>
+  <div class="meta">Circuit Architect &nbsp;&bull;&nbsp; <b>rev5</b> &nbsp;&bull;&nbsp; R<sub>2</sub>=R<sub>in</sub>&#8214;R<sub>drv</sub> (driver-held sense node) &nbsp;&bull;&nbsp; &tau;<sub>1</sub> &#8810; &tau;<sub>2</sub></div>
 </div>
 <div class="wrap">
 
@@ -161,9 +161,11 @@ the coupling <b>C<sub>1</sub></b> (spacing / guard / shield), or raise <b>C<sub>
 rise &tau;<sub>1</sub>.)</div>
 
 <h2 id="ex">4. Worked examples &mdash; 10 real PCB nodes</h2>
-<p>Ten realistic sense nodes. <span class="val">C<sub>1</sub></span> = AC-coupling / trace-coupling cap, <span class="val">R<sub>1</sub></span> = aggressor driver R<sub>out</sub>. The victim shunt is <b>R<sub>2</sub> = R<sub>in</sub> &#8214; R<sub>drv</sub></b> &mdash; sense input impedance in parallel with the <b>sense-node driver output impedance</b> (R<sub>drv</sub>=&infin; means an undriven / high-Z node). Because R<sub>drv</sub> is usually low it <b>dominates R<sub>2</sub></b>. The last columns compare the <span style="color:#0052CC;font-weight:700">actual</span> victim peak (exact 2-pole solve) with the open-node <span style="color:#5E6C84">worst-case divider V<sub>A</sub>C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>)</span>, and the <span style="color:#006644;font-weight:700">driver suppression</span> = divider&divide;actual.</p>
+<p>Ten realistic sense nodes. <span class="val">C<sub>1</sub></span> = AC-coupling / trace-coupling cap, <span class="val">R<sub>1</sub></span> = aggressor driver R<sub>out</sub>. The victim shunt is <b>R<sub>2</sub> = R<sub>in</sub> &#8214; R<sub>drv</sub></b> &mdash; sense input impedance in parallel with the <b>sense-node driver output impedance</b> (R<sub>drv</sub>=&infin; means an undriven / high-Z node). Because R<sub>drv</sub> is usually low it <b>dominates R<sub>2</sub></b>. The last columns compare the <span style="color:#0052CC;font-weight:700">actual</span> victim peak (exact 2-pole solve) with the estimate
+<span style="color:#5E6C84">V<sub>victim,pk</sub> est = V<sub>A</sub>C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>)</span> (the open-node / worst-case divider), and the
+<span style="color:#006644;font-weight:700">driver suppression</span> = est&divide;actual.</p>
 <style>.extab{font-size:12.5px}.extab .nd{color:#42526E;font-style:italic}.extab td.act{color:#0052CC;font-weight:700}.extab td.apx{color:#5E6C84}.extab td.c1{color:#0747A6;font-weight:600}.extab td.rd{color:#0052CC;font-weight:600}.extab td.sp{color:#006644;font-weight:700}.exwrap{overflow-x:auto}</style>
-<div class="exwrap"><table class="extab"><tr><th>#</th><th>node</th><th>V<sub>A</sub></th><th>R<sub>1</sub></th><th>C<sub>1</sub></th><th>R<sub>in</sub></th><th>R<sub>drv</sub><br><span style="font-weight:400">driver</span></th><th>R<sub>2</sub>=&#8214;</th><th>C<sub>2</sub></th><th>V<sub>victim,pk</sub><br>actual</th><th>worst-case<br>&asymp; divider</th><th>driver<br>supp.</th></tr>
+<div class="exwrap"><table class="extab"><tr><th>#</th><th>node</th><th>V<sub>A</sub></th><th>R<sub>1</sub></th><th>C<sub>1</sub></th><th>R<sub>in</sub></th><th>R<sub>drv</sub><br><span style="font-weight:400">driver</span></th><th>R<sub>2</sub>=&#8214;</th><th>C<sub>2</sub></th><th>V<sub>victim,pk</sub><br>actual</th><th>V<sub>victim,pk</sub> est<br><span style="font-weight:400">V<sub>A</sub>C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>)</span></th><th>driver<br>supp.</th></tr>
 <tr style="background:#E3FCEF"><td>1</td><td class="nd">precision ref buffer</td><td>3.3&nbsp;V</td><td>50&nbsp;Ω</td><td class="c1">1&nbsp;pF</td><td>10&nbsp;MΩ</td><td class="rd">1&nbsp;Ω</td><td><b>1&nbsp;Ω</b></td><td>5&nbsp;pF</td><td class="act">50.4&nbsp;mV</td><td class="apx">550.0&nbsp;mV</td><td class="sp">10.9×</td></tr>
 <tr style="background:#E3FCEF"><td>2</td><td class="nd">op-amp sense out</td><td>1.8&nbsp;V</td><td>33&nbsp;Ω</td><td class="c1">2&nbsp;pF</td><td>1&nbsp;MΩ</td><td class="rd">10&nbsp;Ω</td><td><b>10&nbsp;Ω</b></td><td>8&nbsp;pF</td><td class="act">166.4&nbsp;mV</td><td class="apx">360.0&nbsp;mV</td><td class="sp">2.2×</td></tr>
 <tr><td>3</td><td class="nd">DAC output</td><td>5.0&nbsp;V</td><td>22&nbsp;Ω</td><td class="c1">2&nbsp;pF</td><td>100&nbsp;kΩ</td><td class="rd">50&nbsp;Ω</td><td><b>50&nbsp;Ω</b></td><td>10&nbsp;pF</td><td class="act">688.0&nbsp;mV</td><td class="apx">833.3&nbsp;mV</td><td class="sp">1.2×</td></tr>
@@ -221,7 +223,7 @@ rise &tau;<sub>1</sub>.)</div>
       '<span class="kpi">&tau;<sub>1</sub> <b>'+fT(m.tau1)+'</b> (fast)</span>'+
       '<span class="kpi">&tau;<sub>2</sub>=R<sub>2</sub>(C<sub>1</sub>+C<sub>2</sub>) <b>'+fT(m.tau2)+'</b></span>'+
       '<span class="kpi">V<sub>victim,pk</sub> (actual) <b>'+fV(m.Vpk)+'</b></span>'+
-      '<span class="kpi">worst-case divider V<sub>A</sub>C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>) <b>'+fV(m.VA*m.alpha)+'</b></span>'+
+      '<span class="kpi">V<sub>victim,pk</sub> est = V<sub>A</sub>C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>) <b>'+fV(m.VA*m.alpha)+'</b> <span style="color:#7A869A">(worst case)</span></span>'+
       '<span class="kpi" style="border-color:#36B37E">driver suppression <b style="color:#006644">'+supp.toFixed(1)+'&times;</b></span>';
     var W=cv.width,H=cv.height, L=64,Rp=20,Tp=18,B=44;
     g.clearRect(0,0,W,H);
