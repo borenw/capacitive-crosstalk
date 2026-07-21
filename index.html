@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Capacitive Crosstalk (Aggressor &rarr; Victim) &mdash; rev6</title>
+<title>Capacitive Crosstalk (Aggressor &rarr; Victim) &mdash; rev7</title>
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
 <style>
@@ -32,7 +32,7 @@
 </style>
 <div class="banner">
   <h1>&#9889; Capacitive Crosstalk &mdash; Aggressor &rarr; Victim</h1>
-  <div class="meta">Circuit Architect &nbsp;&bull;&nbsp; <b>rev6</b> &nbsp;&bull;&nbsp; R<sub>2</sub>=R<sub>in</sub>&#8214;R<sub>drv</sub> (driver-held sense node) &nbsp;&bull;&nbsp; &tau;<sub>1</sub> &#8810; &tau;<sub>2</sub></div>
+  <div class="meta">Circuit Architect &nbsp;&bull;&nbsp; <b>rev7</b> &nbsp;&bull;&nbsp; R<sub>2</sub>=R<sub>in</sub>&#8214;R<sub>drv</sub> (driver-held sense node) &nbsp;&bull;&nbsp; &tau;<sub>1</sub> &#8810; &tau;<sub>2</sub></div>
 </div>
 <div class="wrap">
 
@@ -163,8 +163,8 @@ rise &tau;<sub>1</sub>.)</div>
 <h2 id="ex">4. Worked examples &mdash; real PCB nodes <span style="font-size:13px;font-weight:400">(editable via CSV import)</span></h2>
 <p>Realistic sense nodes. <span class="val">C<sub>1</sub></span> = AC-coupling / trace-coupling cap, <span class="val">R<sub>1</sub></span> = aggressor driver R<sub>out</sub>. The victim shunt is <b>R<sub>2</sub> = R<sub>in</sub> &#8214; R<sub>drv</sub></b> &mdash; sense input impedance in parallel with the <b>sense-node driver output impedance</b> (R<sub>drv</sub>=&infin; means an undriven / high-Z node), usually low so it <b>dominates R<sub>2</sub></b>. Columns compare the <span style="color:#0052CC;font-weight:700">actual</span> victim peak (exact 2-pole solve) with the estimate <span style="color:#5E6C84">V<sub>victim,pk</sub> est = V<sub>A</sub>C<sub>1</sub>/(C<sub>1</sub>+C<sub>2</sub>)</span> (open-node / worst case), and the <span style="color:#006644;font-weight:700">driver suppression</span> = est&divide;actual.</p>
 <div id="csvio" style="margin:14px 0;background:#F4F8FF;border:1px solid #B3D4FF;border-radius:6px;padding:12px 14px">
-<b>📥 Import / export nodes (CSV)</b> &mdash; columns <span class="val">node, V<sub>A</sub>, R<sub>1</sub>(Ω), C<sub>1</sub>(pF), R<sub>in</sub>(Ω), R<sub>drv</sub>(Ω; <code>inf</code>=undriven), C<sub>2</sub>(pF)</span>. Engineering suffixes ok (<code>47k, 1M, 10p</code>). <b>Paste below</b> <i>or</i> <b>browse a .csv</b>, then Load &mdash; it recomputes the table.
-<div style="margin:8px 0"><textarea id="csvText" rows="4" style="width:100%;font-family:Consolas,monospace;font-size:12px;border:1px solid #B3D4FF;border-radius:4px;padding:6px" placeholder="node,Va,R1,C1_pF,Rin,Rdrv,C2_pF&#10;op-amp sense out,1.8,33,2,1M,10,8&#10;high-Z ADC,1.0,10,5,47k,inf,12&#10;regulated rail,3.3,50,10,1M,0.5,10"></textarea></div>
+<b>📥 Import / export nodes (CSV)</b> &mdash; columns <span class="val">node, dV(V), R<sub>out</sub>(Ω), C<sub>c</sub>(pF), R<sub>in</sub>(Ω), R<sub>drv</sub>(Ω; <code>inf</code>=undriven), C<sub>in</sub>(pF)</span> <span style="color:#5E6C84">(aliases <code>Va&rarr;dV, R1&rarr;Rout, C1&rarr;Cc, C2&rarr;Cin, R2&rarr;Rin</code> accepted)</span>. Engineering suffixes ok (<code>47k, 1M, 10p</code>). It also <b>imports an <a href="https://borenw.github.io/aggressor-victim-info/">aggressor-victim-info</a> / inductive CSV</b> &mdash; each aggressor is paired with each victim (C<sub>c</sub>=1&nbsp;pF, R<sub>drv</sub>=∞ defaults you then edit). <b>Paste below</b> <i>or</i> <b>browse a .csv</b>, then Load.
+<div style="margin:8px 0"><textarea id="csvText" rows="4" style="width:100%;font-family:Consolas,monospace;font-size:12px;border:1px solid #B3D4FF;border-radius:4px;padding:6px" placeholder="node,dV,Rout,Cc_pF,Rin,Rdrv,Cin_pF&#10;op-amp sense out,1.8,33,2,1M,10,8&#10;high-Z ADC,1.0,10,5,47k,inf,12&#10;regulated rail,3.3,50,10,1M,0.5,10"></textarea></div>
 <button class="btn" id="csvLoad">📥 Load into table</button><label class="btn" style="cursor:pointer">📂 Browse .csv<input type="file" id="csvFile" accept=".csv,.txt" style="display:none"></label><button class="btn" id="csvExport">📤 Download CSV</button><button class="btn" id="csvCopy">📋 Copy CSV</button><button class="btn sec" id="csvReset">↺ Reset defaults</button><span id="csvMsg" style="font-size:12.5px;color:#1f8a58;margin-left:8px;font-weight:600"></span>
 </div>
 <style>.btn{background:#0052CC;color:#fff;border:0;border-radius:4px;padding:7px 12px;font-size:13px;cursor:pointer;margin:5px 5px 0 0}.btn.sec{background:#42526E}.extab{font-size:12.5px}.extab .nd{color:#42526E;font-style:italic}.extab td.act{color:#0052CC;font-weight:700}.extab td.apx{color:#5E6C84}.extab td.c1{color:#0747A6;font-weight:600}.extab td.rd{color:#0052CC;font-weight:600}.extab td.sp{color:#006644;font-weight:700}.exwrap{overflow-x:auto}</style>
@@ -308,31 +308,49 @@ rise &tau;<sub>1</sub>.)</div>
     return mul?parseFloat(m[1])*mul:parseFloat(m[1]);}
   function splitCSV(line){var o=[],c='',q=false;for(var i=0;i<line.length;i++){var ch=line[i];
     if(ch==='"'){if(q&&line[i+1]==='"'){c+='"';i++;}else q=!q;}else if(ch===','&&!q){o.push(c);c='';}else c+=ch;}o.push(c);return o;}
-  var KEYS=[['node','name','pad'],['va','vagg','vin'],['r1','rout','rdriver_agg'],['c1'],['rin','r_in'],['rdrv','r_drv','rdriver','driver'],['c2']];
+  // ---- CSV (unified naming across the 3 pages; also imports the aggressor-victim-info format) ----
+  function nh(x){return String(x).toLowerCase().replace(/[^a-z0-9]/g,'');}
+  var HMAP={node:'node',name:'node',pad:'node',driverpad:'node',rxpad:'node',net:'node',
+    dv:'Va',va:'Va',vagg:'Va',vin:'Va',vswing:'Va',
+    rout:'R1',r1:'R1',rdriver:'R1',rsource:'R1',rs:'R1',
+    cc:'C1',c1:'C1',ccouple:'C1',ccoupling:'C1',cm:'C1',cmutual:'C1',ccp:'C1',ccpf:'C1',c1pf:'C1',
+    rin:'Rin',r2:'Rin',rinput:'Rin',
+    rdrv:'Rdrv',rdriverout:'Rdrv',driver:'Rdrv',rdrive:'Rdrv',
+    cin:'C2',c2:'C2',cload:'C2',cinpf:'C2',c2pf:'C2',
+    verr:'Verr','function':'fn',fn:'fn',ic:'ic',dvdt:'dvdt',dvdtvns:'dvdt',f:'f',fmhz:'f',d:'d',w:'w',t:'t',l:'len',len:'len'};
+  function mapHdr(cells){var m=cells.map(function(c){return HMAP[nh(c)]||null;});return m.filter(Boolean).length>=2?m:null;}
+  function rec(cells,map){var o={};map.forEach(function(k,i){if(k&&cells[i]!=null&&(''+cells[i]).trim()!=='')o[k]=(''+cells[i]).trim();});return o;}
+  function toPF(x){var v=numeng(x);return (v>0&&v<1e-6)?v*1e12:v;}          // accept farads (p-suffix) or plain pF
   function parseCSV(text){
-    var lines=text.split(/\r?\n/), idx=null, out=[];
-    for(var i=0;i<lines.length;i++){
-      var ln=lines[i].trim(); if(!ln||ln[0]==='#')continue;
-      var cells=splitCSV(ln), low=cells.map(function(c){return c.trim().toLowerCase();});
-      // header row?
-      if(low.indexOf('va')>=0||low.indexOf('node')>=0||low.indexOf('c1')>=0){
-        idx={};KEYS.forEach(function(alts,k){for(var j=0;j<low.length;j++){if(alts.indexOf(low[j].replace(/\s|\(.*/g,''))>=0||alts.some(function(a){return low[j].indexOf(a)>=0;})){idx[k]=j;break;}}});
-        continue;
-      }
-      var g=function(k){var j=idx?idx[k]:k;return j!=null?cells[j]:undefined;};
-      var name=(g(0)||'').trim(); if(name==='')name='node '+(out.length+1);
-      var o={node:name, Va:numeng(g(1)), R1:numeng(g(2)), C1:numeng(g(3))*1e12? numeng(g(3)):numeng(g(3)), Rin:numeng(g(4)), Rdrv:numeng(g(5)), C2:numeng(g(6))};
-      // C1/C2 are given in pF already (plain number) -> keep as pF. If a p-suffix was used, numeng returned Farads; renormalize.
-      if(o.C1<1e-6){o.C1=o.C1*1e12;} if(o.C2<1e-6){o.C2=o.C2*1e12;}
-      if(isFinite(o.Va)&&o.Va>=0&&isFinite(o.R1)&&o.C1>0&&o.C2>0&&o.Rin>0)out.push(o);
+    var lines=text.split(/\r?\n/);
+    if(/^\s*#.*(aggr|vict)/im.test(text)){                                  // aggressor-victim-info / inductive format
+      var sec=null,aH=null,vH=null,A=[],V=[];
+      lines.forEach(function(ln){var t=ln.trim();if(!t)return;
+        if(t.charAt(0)==='#'){var lo=t.toLowerCase();if(lo.indexOf('aggr')>=0)sec='a';else if(lo.indexOf('vict')>=0)sec='v';return;}
+        var cells=splitCSV(ln),m=mapHdr(cells);
+        if(m){if(sec==='a')aH=m;else if(sec==='v')vH=m;else if(m.indexOf('R1')>=0)aH=m;else vH=m;return;}
+        if(sec==='a'&&aH)A.push(rec(cells,aH));else if(sec==='v'&&vH)V.push(rec(cells,vH));});
+      var out=[];                                                           // pair every aggressor with every victim
+      A.forEach(function(a){V.forEach(function(v){
+        out.push({node:(a.node||'agg')+'→'+(v.node||'vic'),Va:numeng(a.Va),R1:numeng(a.R1),
+          C1:1,Rin:numeng(v.Rin),Rdrv:Infinity,C2:toPF(v.C2)});});});         // C1=1pF & Rdrv=∞ are editable defaults (not in AVI)
+      return out.filter(function(o){return isFinite(o.Va)&&isFinite(o.R1)&&o.Rin>0&&o.C2>0;});
     }
+    var hdr=null,out=[];                                                    // single-node format (node,dV,Rout,Cc,Rin,Rdrv,Cin; aliases ok)
+    lines.forEach(function(ln){var t=ln.trim();if(!t||t.charAt(0)==='#')return;
+      var cells=splitCSV(ln),m=mapHdr(cells);
+      if(m){hdr=m;return;}
+      var o=hdr?rec(cells,hdr):{node:cells[0],Va:cells[1],R1:cells[2],C1:cells[3],Rin:cells[4],Rdrv:cells[5],C2:cells[6]};
+      var n={node:(o.node||'node '+(out.length+1)),Va:numeng(o.Va),R1:numeng(o.R1),C1:toPF(o.C1),
+        Rin:numeng(o.Rin),Rdrv:(o.Rdrv==null?Infinity:numeng(o.Rdrv)),C2:toPF(o.C2)};
+      if(isFinite(n.Va)&&n.Va>=0&&isFinite(n.R1)&&n.C1>0&&n.C2>0&&n.Rin>0)out.push(n);});
     return out;
   }
   function msg(t,ok){var m=document.getElementById('csvMsg');m.style.color=ok===false?'#DE350B':'#1f8a58';m.textContent=t;}
   function applyCSV(text){var p=parseCSV(text);if(p.length){NODES=p;render();msg('✓ loaded '+p.length+' node'+(p.length>1?'s':''));}
-    else msg('⚠ no valid rows — need columns node,Va,R1,C1,Rin,Rdrv,C2',false);}
+    else msg('⚠ no valid rows — use node,dV,Rout,Cc,Rin,Rdrv,Cin (aliases Va/R1/C1/C2 ok), or paste an aggressor-victim-info CSV',false);}
   function fEng(r){if(!isFinite(r))return 'inf';if(r>=1e6)return (+(r/1e6).toFixed(4))+'M';if(r>=1e3)return (+(r/1e3).toFixed(4))+'k';return ''+(+(+r).toFixed(4));}
-  function toCSV(){var o=['node,Va,R1,C1_pF,Rin,Rdrv,C2_pF'];
+  function toCSV(){var o=['node,dV,Rout,Cc_pF,Rin,Rdrv,Cin_pF'];
     NODES.forEach(function(n){o.push(['"'+(''+n.node).replace(/"/g,'""')+'"',n.Va,fEng(+n.R1),n.C1,fEng(+n.Rin),(isFinite(n.Rdrv)?fEng(n.Rdrv):'inf'),n.C2].join(','));});
     return o.join('\n');}
   document.getElementById('csvLoad').addEventListener('click',function(){applyCSV(document.getElementById('csvText').value);});
